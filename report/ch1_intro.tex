@@ -1,0 +1,151 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Context}
+Extended Reality (XR) wearables---virtual-reality (VR) head-mounted displays and
+augmented-reality (AR) smart glasses---are moving towards a \emph{split-rendering}
+architecture. A companion device (a phone, a compute puck, or a PC) renders the
+scene and streams encoded video to a thin, low-power wearable over Wi-Fi
+(IEEE~802.11), while the wearable returns head pose, hand or controller input,
+and voice on the uplink~\citep{3gpp26928,alvr}. Because the experience must
+remain comfortable, this traffic is strongly \emph{periodic}: video frames leave
+the renderer at a fixed cadence (typically 60--120 frames per second) and
+tracking samples are returned at a fixed rate, with end-to-end motion-to-photon
+budgets of a few milliseconds on the wireless hop.
+
+Modern links protect this traffic with WPA3~\citep{wpa3}, so the payload of every
+data frame is encrypted. Encryption, however, protects \emph{content}, not
+\emph{metadata}. The length, direction, timing, and burst structure of each
+encrypted frame remain visible to any receiver in monitor mode. For XR traffic
+these metadata are tightly coupled to what the renderer and the user are doing,
+so they behave as a fingerprint: a passive observer who never decrypts a byte
+may still infer which application is running, what the user is doing, and when
+the user interacts with the scene. Figure~\ref{fig:threat} illustrates this
+setting.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{threat_model.pdf}
+\caption{Threat setting. The phone-to-glasses link is WPA3-protected, yet a
+passive monitor-mode observer sees the time, length, and direction of every
+frame and can use them to infer private user behaviour.}
+\label{fig:threat}
+\end{figure}
+
+\section{Motivation: Why This Leak Matters to the User}
+\label{sec:motivation}
+The concern is not that an observer learns which application is open. It is
+that smart-glasses traffic turns the wearer's behaviour into a signal that
+anyone nearby can record, that the wearer cannot see, and that the wearer has
+no way to switch off. Five observations motivate this project.
+
+\begin{enumerate}
+\item \textbf{The display is private, but the radio is public.} Nobody can look
+over the shoulder of a smart-glasses wearer, so users reasonably assume that
+what they do on the device is private. The Wi-Fi link, however, broadcasts a
+real-time summary of that activity in exactly the places where glasses are
+worn: cafés, public transport, offices, and hospitals. Encryption does not
+close this gap, because it protects content and not metadata.
+
+\item \textbf{Metadata reveals far more than the application.} Traffic analysis of
+encrypted web, Tor, and mobile-app traffic is well
+established~\citep{panchenko2016,hayes2016,sirinam2018,taylor2016,conti2016},
+and the same kind of signal has been used to identify which video is being
+streamed~\citep{schuster2017}, to recover typed text from keystroke
+timing~\citep{song2001}, to reconstruct spoken phrases from encrypted voice
+traffic~\citep{white2011}, and to infer household activities from encrypted
+smart-home traffic~\citep{apthorpe2017}. A face-worn device additionally
+carries pose, gaze, gesture, voice, and virtual-keyboard input, and prior work
+has shown that VR telemetry identifies users~\citep{nair2023}, that VR
+applications leak data over the network~\citep{trimananda2022}, and that
+virtual keystrokes can be inferred through wireless side
+channels~\citep{arafat2021}. Section~\ref{sec:harms} organises what an observer
+can learn into levels and separates what this report measures from what
+follows from it.
+
+\item \textbf{The wearer cannot detect or prevent it.} A passive eavesdropper
+transmits nothing, so no intrusion-detection system and no user-facing
+indicator can reveal it. MAC-address randomisation protects the device
+identifier, not its behaviour, and frame-level fields can re-link randomised
+addresses~\citep{vanhoef2016}. TLS and VPNs act above the link layer and do not
+change frame timing. The only party able to mitigate the leak is the device
+vendor, at the endpoints.
+
+\item \textbf{Signature rules do not help.} The leakage is a statistical and
+temporal pattern, not a fixed field value; measuring and suppressing it requires
+models that learn the structure of the traffic.
+
+\item \textbf{Existing defences ignore wearable budgets.} Classic
+anti-fingerprinting defences such as constant-rate shaping or heavy padding
+trade large bandwidth and latency overhead for privacy~\citep{dyer2012,cai2014}.
+A wearable with a few milliseconds of latency headroom and a battery-limited
+radio cannot afford this. A defence must therefore be \emph{budget-aware}.
+\end{enumerate}
+
+\section{Problem Statement (Summary)}
+Given only the encrypted 802.11 traffic of an XR smart-glasses link,
+\textbf{(a)} measure how accurately a machine-learning adversary can infer
+private user information (the application or activity) from frame metadata
+alone, and \textbf{(b)} design a lightweight traffic-shaping defence that reduces
+this leakage while keeping the added byte overhead within a budget $\beta$ and
+the added P99 latency of real packets within a budget $\tau$. The threat model,
+the harms that motivate it, and the formal statement are given in
+Chapter~\ref{ch:problem}.
+
+\section{Scope of Phase I and Phase II}
+The proposal submitted in August 2026 organised the project into an
+\emph{attack} phase that quantifies leakage and a \emph{defence} phase that
+mitigates it, with three increasingly capable attacker models (Random Forest,
+LSTM, Transformer). Phase~I and Phase~II (June--November 2026) covered:
+\begin{itemize}
+\item a literature survey of traffic-analysis attacks, XR privacy, Wi-Fi
+intrusion detection, and anti-fingerprinting defences (Chapter~\ref{ch:bg});
+\item the threat model, the user-level harms, and a formal problem definition
+(Chapter~\ref{ch:problem});
+\item the design of the end-to-end attack-and-defence framework and of a
+budget-aware shaper (Chapter~\ref{ch:design});
+\item a working, reproducible Python implementation: an XR traffic generator,
+the feature pipeline, three attacker models, two baseline defences, and the
+proposed shaper (Chapter~\ref{ch:impl});
+\item a first experimental study of leakage, leakage attribution, and the
+privacy--overhead--latency trade-off (Chapter~\ref{ch:results}).
+\end{itemize}
+The sequence models (LSTM and Transformer), the learned (rather than greedy)
+shaping policy, finer-grained labels, and validation on public and
+self-captured headset traces are planned for Phase~III (Chapter~\ref{ch:concl}).
+
+\section{Contributions of Phase I and Phase II}
+\begin{enumerate}
+\item \textbf{Threat model and formulation} for passive traffic analysis of
+XR split-rendering Wi-Fi links, with a graded account of what the leak exposes
+about the wearer, cast as a constrained optimisation that charges a defence for
+both byte overhead and added latency.
+\item \textbf{A reproducible leakage pipeline}: a parameterised XR traffic
+generator modelling six workloads, a 5-group metadata feature set, and
+session-grouped cross-validation that avoids optimistic leakage between training
+and test windows.
+\item \textbf{Leakage quantification and attribution}: on the synthetic
+workloads, the best attacker identifies the workload from 2-second windows of
+encrypted metadata with \accHGB\% accuracy (chance \chance\%). Grouped
+permutation importance shows that timing, then frame size and burst structure,
+carry the most unique information.
+\item \textbf{A budget-aware shaper (\BAS)}: six metadata-only actions ranked by
+measured leakage per unit cost, with a byte-budget guard and a P99 latency
+gate. The shaper comes in two variants: a per-session greedy allocator
+(\BAS-G) and a calibrated, class-independent configuration (\BAS-C).
+\item \textbf{A trade-off study with an adaptive attacker}: comparison against
+random padding and constant-rate shaping, a cumulative action ladder that
+serves as an ablation, and three design lessons. (i) Cheap uplink shaping
+removes a large part of the leakage, reducing the best attacker to \accCT\%
+for \ovCT\% overhead. (ii) A defence whose parameters depend on the protected
+traffic leaks through its own configuration. (iii) Non-adaptive evaluation
+overstates privacy by more than 50 percentage points.
+\end{enumerate}
+
+\section{Organisation of the Report}
+Chapter~\ref{ch:bg} reviews background and related work. Chapter~\ref{ch:problem}
+defines the threat model, the harms to the user, and the problem.
+Chapter~\ref{ch:design} presents the framework and the defence design.
+Chapter~\ref{ch:impl} describes the implementation and the current status.
+Chapter~\ref{ch:results} reports the experimental results. Chapter~\ref{ch:concl}
+concludes and lays out the Phase~III plan.

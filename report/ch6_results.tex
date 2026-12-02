@@ -1,0 +1,147 @@
+\chapter{Results and Analysis}
+\label{ch:results}
+
+This chapter reports experiments E1--E5. Unless stated otherwise, the window is
+$W=2$\,s, all numbers are session-grouped 5-fold cross-validation estimates,
+and every defended setting is evaluated with attackers \emph{re-trained} on the
+shaped traffic. Where an accuracy is followed by $\pm$, the second number is
+the standard deviation of the accuracy across the five folds. Chance level for
+six balanced classes is \chance\%. All results are on the synthetic workloads of
+Table~\ref{tab:profiles}, so they should be read as evidence about relative
+behaviour, not as absolute accuracies for a specific product. In terms of
+Table~\ref{tab:levels}, E1--E3 measure leakage at level~L1 (activity) and, through
+the per-class results, part of level~L2 (interaction state).
+
+\section{E1: How Much Does Encrypted XR Metadata Leak?}
+\label{sec:e1}
+\begin{table}[htbp]
+\centering
+\caption{E1 -- workload inference from 2\,s windows of undefended encrypted metadata.}
+\label{tab:e1}
+\input{tab_e1}
+\end{table}
+
+Table~\ref{tab:e1} shows that the leakage is severe. Using only frame time,
+length, and direction, HGB identifies the workload of a 2-second window with
+\accHGB\% accuracy (macro-F1 \fOneHGB, macro PR-AUC \prHGB), and RF reaches
+\accRF\%. Both are far above the \chance\% chance level. The sequence MLP on the
+raw 5\,ms byte series reaches \accSeq\%. It is well above chance, but clearly
+below the tree models on engineered features. A plain MLP on 800 raw bins has
+no built-in notion of periodicity or burst structure, which is the motivation
+for the recurrent and attention models planned for Phase~III.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{cm_undefended.pdf}
+\caption{Row-normalised confusion matrix of the HGB attacker on undefended traffic.}
+\label{fig:cm}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-class F1 on undefended traffic.}
+\label{tab:perclass}
+\input{tab_perclass}
+\end{table}
+
+\input{e1_discussion}
+
+\section{E2: Which Metadata Leaks? (Leakage Attribution)}
+\label{sec:attr}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{group_importance.pdf}
+\caption{Grouped permutation importance (accuracy drop when a whole feature
+group is permuted on the held-out fold), RF attacker, undefended traffic.}
+\label{fig:gi}
+\end{figure}
+
+\input{e2_discussion}
+
+\begin{table}[htbp]
+\centering
+\caption{Action priority derived from leakage per unit cost.}
+\label{tab:priority}
+\input{tab_priority}
+\end{table}
+
+\section{E3: Effect of the Window Length}
+\label{sec:win}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{window_sweep.pdf}
+\caption{RF accuracy versus observation window length (undefended).}
+\label{fig:win}
+\end{figure}
+Figure~\ref{fig:win} shows that leakage is already high for very short
+observations: \winAccHalf\% with 0.5\,s windows, rising to \winAccOne\% at 1\,s,
+\winAccTwo\% at 2\,s, and \winAccFour\% at 4\,s. An adversary therefore does not
+need long captures. Even half a second of encrypted traffic reveals the
+workload with high probability, so a defence must act continuously rather than
+only at session start. It also means an observer can follow changes of activity
+within a session, which is what makes the attention-state and routine harms of
+Section~\ref{sec:harms} practical.
+
+\section{E4: Privacy versus Cost of the Defences}
+\label{sec:e4}
+\subsection{Baselines and the Per-Session Greedy Shaper (\BAS-G)}
+\begin{table}[htbp]
+\centering
+\caption{E4a -- baselines and \BAS-G, evaluated with attackers re-trained on
+shaped traffic. Overhead is extra bytes relative to the original trace; added
+delay is measured on real packets.}
+\label{tab:e4}
+\small
+\input{tab_e4}
+\end{table}
+\input{e4a_discussion}
+
+\subsection{Class-Independent Configurations (\BAS-C) and Action Ablation}
+\begin{table}[htbp]
+\centering
+\caption{E4b -- cumulative action ladder of class-independent configurations
+(RF and HGB re-trained on each variant).}
+\label{tab:e4b}
+\small
+\input{tab_e4b}
+\end{table}
+\input{e4b_discussion}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{tradeoff.pdf}
+\caption{Privacy--overhead trade-off of all defences (lower is better on both
+axes). Constant-rate shaping reaches chance level only with multi-fold overhead
+and added latencies of hundreds of milliseconds or more.}
+\label{fig:tradeoff}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{perclass_defence.pdf}
+\caption{Per-class F1 of the best attacker without defence, with C2, and with C6.}
+\label{fig:perclass}
+\end{figure}
+
+\section[Verification of the Guards]{Verification of the Budget and\\ Latency Guards}
+\label{sec:guard}
+\begin{table}[htbp]
+\centering
+\caption{Guard verification for \BAS-G over all 240 sessions.}
+\label{tab:guard}
+\small
+\input{tab_guard}
+\end{table}
+\input{guard_discussion}
+
+\section{E5: Why the Attacker Must Be Re-trained}
+\begin{table}[htbp]
+\centering
+\caption{E5 -- RF accuracy when trained on clean traffic (non-adaptive) versus re-trained on shaped traffic (adaptive).}
+\label{tab:e5}
+\input{tab_e5}
+\end{table}
+\input{e5_discussion}
+
+\section{Summary of Findings}
+\input{summary_findings}

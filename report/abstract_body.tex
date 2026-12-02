@@ -1,0 +1,36 @@
+Extended-reality (XR) smart glasses increasingly use split rendering: a
+companion phone renders the scene and streams it to the glasses over Wi-Fi.
+WPA3 encrypts the payload, but the time, length, and direction of every frame
+remain visible to any nearby receiver in monitor mode. Because XR traffic is
+periodic and driven directly by the application and the wearer's actions, this
+metadata is a live behavioural signal. It can reveal what the wearer is doing
+and, over time, their routine, when their attention is elsewhere, and sensitive
+traits implied by the applications they use. The leak is continuous, cannot be
+detected by the user, and lies outside the user's control. The wearable's few
+milliseconds of latency headroom and small energy budget rule out classic
+anti-fingerprinting defences.
+
+We formulate the defence as a constrained problem: minimise the accuracy of an
+attacker re-trained on the defended traffic, subject to a byte-overhead budget
+$\beta$ and a P99 added-latency budget $\tau$. We build a reproducible pipeline:
+a generator of six XR split-rendering workloads, \nFeat{} metadata features in
+five interpretable groups, three attackers evaluated with session-grouped
+cross-validation, grouped permutation importance for leakage attribution, and a
+budget-aware shaper (\BAS) built from metadata-only actions.
+
+On the synthetic workloads, the best attacker identifies the workload of a
+2\,s window with \accHGB\% accuracy (chance: \chance\%), and with
+\winAccHalf\% from only 0.5\,s. Timing features carry the most unique
+information. Random padding does not reduce leakage, and constant-rate shaping
+removes it only at \ovConstRateTV--\ovConstRateFZ\% byte overhead with delays of
+hundreds of milliseconds or more. A class-independent uplink configuration
+lowers the best attacker to \accCT\% at \ovCT\% mean overhead and \ulPCT\,ms
+added uplink P99 delay. Choosing shaping parameters per session leaks the label
+(\accBASZHZ\%), and a non-adaptive attacker overstates privacy by more than 50
+percentage points. The residual leakage lies in the downlink refresh rate and
+frame dynamics.
+
+Phase~III will validate the pipeline on real headset traces, add LSTM and
+Transformer attackers and finer-grained labels such as typing and speech
+activity, and learn a class-independent shaping policy that targets the
+downlink leakage under the same hard budgets.

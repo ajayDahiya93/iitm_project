@@ -1,0 +1,19 @@
+Figure~\ref{fig:gi} attributes the leakage of the undefended RF attacker.
+Permuting the \textbf{\giNameA} group costs \giValA{} percentage points (pp) of
+accuracy, followed by \giNameB{} (\giValB{} pp) and \giNameC{} (\giValC{} pp).
+\giNameD{} (\giValD{} pp) and \giNameE{} (\giValE{} pp) cost almost nothing when
+permuted on their own. These numbers measure \emph{unique} information. A group
+whose content is also available elsewhere (for example, volume, which is
+implied by burst sizes and burst rate) shows a small drop even though it is
+informative. The attribution therefore says what a defence must hide at a
+minimum: the cadence and inter-arrival structure, followed by frame sizes and
+burst structure. It also warns that hiding one group alone is not enough,
+because correlated groups can take its place.
+
+Combining the importances with the measured full cost of each action gives the
+priority in Table~\ref{tab:priority}. The uplink actions come first because
+they are very cheap: the uplink carries less than a few percent of the bytes,
+so normalising it costs little while removing pose-cadence and
+input-event timing. DL frame binning follows, while DL cadence cover is
+expensive because cover frames must look like real frames. The DL rate floor
+has no fixed cost; it simply absorbs any remaining budget.

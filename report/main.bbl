@@ -1,0 +1,246 @@
+\begin{thebibliography}{36}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{3GPP}(2020)]{3gpp26928}
+{3GPP}.
+\newblock Extended reality ({XR}) in {5G}.
+\newblock Technical Report TR 26.928, 3rd Generation Partnership Project, 2020.
+
+\bibitem[{ALVR contributors}(2026)]{alvr}
+{ALVR contributors}.
+\newblock {ALVR}: Stream {VR} games from {PC} to headset via {Wi-Fi}.
+\newblock \url{https://github.com/alvr-org/ALVR}, 2026.
+\newblock Open-source software, accessed November 2026.
+
+\bibitem[{Wi-Fi Alliance}(2020)]{wpa3}
+{Wi-Fi Alliance}.
+\newblock {WPA3} specification, version 3.
+\newblock \url{https://www.wi-fi.org/discover-wi-fi/security}, 2020.
+
+\bibitem[Panchenko et~al.(2016)Panchenko, Lanze, Zinnen, Henze, Pennekamp,
+  Wehrle, and Engel]{panchenko2016}
+Andriy Panchenko, Fabian Lanze, Andreas Zinnen, Martin Henze, Jan Pennekamp,
+  Klaus Wehrle, and Thomas Engel.
+\newblock Website fingerprinting at internet scale.
+\newblock In \emph{Proc. Network and Distributed System Security Symposium
+  (NDSS)}, 2016.
+
+\bibitem[Hayes and Danezis(2016)]{hayes2016}
+Jamie Hayes and George Danezis.
+\newblock k-fingerprinting: A robust scalable website fingerprinting technique.
+\newblock In \emph{Proc. 25th USENIX Security Symposium}, pages 1187--1203,
+  2016.
+
+\bibitem[Sirinam et~al.(2018)Sirinam, Imani, Juarez, and Wright]{sirinam2018}
+Payap Sirinam, Mohsen Imani, Marc Juarez, and Matthew Wright.
+\newblock Deep fingerprinting: Undermining website fingerprinting defenses with
+  deep learning.
+\newblock In \emph{Proc. ACM Conference on Computer and Communications Security
+  (CCS)}, pages 1928--1943, 2018.
+
+\bibitem[Taylor et~al.(2016)Taylor, Spolaor, Conti, and Martinovic]{taylor2016}
+Vincent~F. Taylor, Riccardo Spolaor, Mauro Conti, and Ivan Martinovic.
+\newblock Appscanner: Automatic fingerprinting of smartphone apps from
+  encrypted network traffic.
+\newblock In \emph{Proc. IEEE European Symposium on Security and Privacy
+  (EuroS\&P)}, pages 439--454, 2016.
+
+\bibitem[Conti et~al.(2016)Conti, Mancini, Spolaor, and Verde]{conti2016}
+Mauro Conti, Luigi~Vincenzo Mancini, Riccardo Spolaor, and Nino~Vincenzo Verde.
+\newblock Analyzing {Android} encrypted network traffic to identify user
+  actions.
+\newblock \emph{IEEE Transactions on Information Forensics and Security},
+  11\penalty0 (1):\penalty0 114--125, 2016.
+
+\bibitem[Schuster et~al.(2017)Schuster, Shmatikov, and Tromer]{schuster2017}
+Roei Schuster, Vitaly Shmatikov, and Eran Tromer.
+\newblock Beauty and the burst: Remote identification of encrypted video
+  streams.
+\newblock In \emph{Proc. 26th USENIX Security Symposium}, pages 1357--1374,
+  2017.
+
+\bibitem[Song et~al.(2001)Song, Wagner, and Tian]{song2001}
+Dawn~Xiaodong Song, David Wagner, and Xuqing Tian.
+\newblock Timing analysis of keystrokes and timing attacks on {SSH}.
+\newblock In \emph{Proc. 10th USENIX Security Symposium}, 2001.
+
+\bibitem[White et~al.(2011)White, Matthews, Snow, and Monrose]{white2011}
+Andrew~M. White, Austin~R. Matthews, Kevin~Z. Snow, and Fabian Monrose.
+\newblock Phonotactic reconstruction of encrypted {VoIP} conversations: Hookt
+  on fon-iks.
+\newblock In \emph{Proc. IEEE Symposium on Security and Privacy}, pages 3--18,
+  2011.
+
+\bibitem[Apthorpe et~al.(2017)Apthorpe, Reisman, and Feamster]{apthorpe2017}
+Noah Apthorpe, Dillon Reisman, and Nick Feamster.
+\newblock A smart home is no castle: Privacy vulnerabilities of encrypted {IoT}
+  traffic.
+\newblock arXiv:1705.06805, 2017.
+
+\bibitem[Nair et~al.(2023)Nair, Guo, Mattern, Wang, O'Brien, Rosenberg, and
+  Song]{nair2023}
+Vivek Nair, Wenbo Guo, Justus Mattern, Rui Wang, James~F. O'Brien, Louis
+  Rosenberg, and Dawn Song.
+\newblock Unique identification of 50,000+ virtual reality users from head \&
+  hand motion data.
+\newblock In \emph{Proc. 32nd USENIX Security Symposium}, 2023.
+
+\bibitem[Trimananda et~al.(2022)Trimananda, Le, Cui, Ho, Shuba, and
+  Markopoulou]{trimananda2022}
+Rahmadi Trimananda, Hieu Le, Hao Cui, Janice~Tran Ho, Anastasia Shuba, and
+  Athina Markopoulou.
+\newblock {OVRseen}: Auditing network traffic and privacy policies in {Oculus
+  VR}.
+\newblock In \emph{Proc. 31st USENIX Security Symposium}, 2022.
+
+\bibitem[Al~Arafat et~al.(2021)Al~Arafat, Guo, and Awad]{arafat2021}
+Abdullah Al~Arafat, Zhishan Guo, and Amro Awad.
+\newblock {VR-Spy}: A side-channel attack on virtual key-logging in {VR}
+  headsets.
+\newblock In \emph{Proc. IEEE Conference on Virtual Reality and 3D User
+  Interfaces (VR)}, pages 564--572, 2021.
+
+\bibitem[Vanhoef et~al.(2016)Vanhoef, Matte, Cunche, Cardoso, and
+  Piessens]{vanhoef2016}
+Mathy Vanhoef, C{\'e}lestin Matte, Mathieu Cunche, Leonardo~S. Cardoso, and
+  Frank Piessens.
+\newblock Why {MAC} address randomization is not enough: An analysis of {Wi-Fi}
+  network discovery mechanisms.
+\newblock In \emph{Proc. ACM Asia Conference on Computer and Communications
+  Security (AsiaCCS)}, pages 413--424, 2016.
+
+\bibitem[Dyer et~al.(2012)Dyer, Coull, Ristenpart, and Shrimpton]{dyer2012}
+Kevin~P. Dyer, Scott~E. Coull, Thomas Ristenpart, and Thomas Shrimpton.
+\newblock Peek-a-boo, {I} still see you: Why efficient traffic analysis
+  countermeasures fail.
+\newblock In \emph{Proc. IEEE Symposium on Security and Privacy}, pages
+  332--346, 2012.
+
+\bibitem[Cai et~al.(2014)Cai, Nithyanand, Wang, Johnson, and Goldberg]{cai2014}
+Xiang Cai, Rishab Nithyanand, Tao Wang, Rob Johnson, and Ian Goldberg.
+\newblock A systematic approach to developing and evaluating website
+  fingerprinting defenses.
+\newblock In \emph{Proc. ACM Conference on Computer and Communications Security
+  (CCS)}, pages 227--238, 2014.
+
+\bibitem[Atkinson et~al.(2018)Atkinson, Mitchell, Rio, and
+  Matich]{atkinson2018}
+John~S. Atkinson, John~E. Mitchell, Miguel Rio, and George Matich.
+\newblock Your {WiFi} is leaking: What do your mobile apps gossip about you?
+\newblock \emph{Future Generation Computer Systems}, 80:\penalty0 546--557,
+  2018.
+
+\bibitem[Kolias et~al.(2016)Kolias, Kambourakis, Stavrou, and
+  Gritzalis]{kolias2016}
+Constantinos Kolias, Georgios Kambourakis, Angelos Stavrou, and Stefanos
+  Gritzalis.
+\newblock Intrusion detection in 802.11 networks: Empirical evaluation of
+  threats and a public dataset.
+\newblock \emph{IEEE Communications Surveys \& Tutorials}, 18\penalty0
+  (1):\penalty0 184--208, 2016.
+
+\bibitem[Chatzoglou et~al.(2021)Chatzoglou, Kambourakis, and
+  Kolias]{chatzoglou2021}
+Efstratios Chatzoglou, Georgios Kambourakis, and Constantinos Kolias.
+\newblock Empirical evaluation of attacks against {IEEE} 802.11 enterprise
+  networks: The {AWID3} dataset.
+\newblock \emph{IEEE Access}, 9:\penalty0 34188--34205, 2021.
+
+\bibitem[Breiman(2001)]{breiman2001}
+Leo Breiman.
+\newblock Random forests.
+\newblock \emph{Machine Learning}, 45\penalty0 (1):\penalty0 5--32, 2001.
+
+\bibitem[Wright et~al.(2009)Wright, Coull, and Monrose]{wright2009}
+Charles~V. Wright, Scott~E. Coull, and Fabian Monrose.
+\newblock Traffic morphing: An efficient defense against statistical traffic
+  analysis.
+\newblock In \emph{Proc. Network and Distributed System Security Symposium
+  (NDSS)}, 2009.
+
+\bibitem[Juarez et~al.(2016)Juarez, Imani, Perry, Diaz, and Wright]{juarez2016}
+Marc Juarez, Mohsen Imani, Mike Perry, Claudia Diaz, and Matthew Wright.
+\newblock Toward an efficient website fingerprinting defense.
+\newblock In \emph{Proc. European Symposium on Research in Computer Security
+  (ESORICS)}, pages 27--46, 2016.
+
+\bibitem[Wang and Goldberg(2017)]{wang2017}
+Tao Wang and Ian Goldberg.
+\newblock Walkie-talkie: An efficient defense against passive website
+  fingerprinting attacks.
+\newblock In \emph{Proc. 26th USENIX Security Symposium}, pages 1375--1390,
+  2017.
+
+\bibitem[Rahman et~al.(2021)Rahman, Imani, Mathews, and Wright]{rahman2021}
+Mohammad~Saidur Rahman, Mohsen Imani, Nate Mathews, and Matthew Wright.
+\newblock Mockingbird: Defending against deep-learning-based website
+  fingerprinting attacks with adversarial traces.
+\newblock \emph{IEEE Transactions on Information Forensics and Security},
+  16:\penalty0 1594--1609, 2021.
+
+\bibitem[Nasr et~al.(2021)Nasr, Bahramali, and Houmansadr]{nasr2021}
+Milad Nasr, Alireza Bahramali, and Amir Houmansadr.
+\newblock Defeating {DNN}-based traffic analysis systems in real-time with
+  blind adversarial perturbations.
+\newblock In \emph{Proc. 30th USENIX Security Symposium}, 2021.
+
+\bibitem[Ke et~al.(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and Liu]{ke2017}
+Guolin Ke, Qi~Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei
+  Ye, and Tie-Yan Liu.
+\newblock {LightGBM}: A highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017.
+
+\bibitem[Hochreiter and Schmidhuber(1997)]{hochreiter1997}
+Sepp Hochreiter and J{\"u}rgen Schmidhuber.
+\newblock Long short-term memory.
+\newblock \emph{Neural Computation}, 9\penalty0 (8):\penalty0 1735--1780, 1997.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez,
+  Kaiser, and Polosukhin]{vaswani2017}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+  Aidan~N. Gomez, {\L}ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017.
+
+\bibitem[Lundberg and Lee(2017)]{lundberg2017}
+Scott~M. Lundberg and Su-In Lee.
+\newblock A unified approach to interpreting model predictions.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017.
+
+\bibitem[Lin et~al.(2017)Lin, Goyal, Girshick, He, and Doll{\'a}r]{lin2017}
+Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, and Piotr Doll{\'a}r.
+\newblock Focal loss for dense object detection.
+\newblock In \emph{Proc. IEEE International Conference on Computer Vision
+  (ICCV)}, pages 2980--2988, 2017.
+
+\bibitem[{European Parliament and Council of the European Union}(2016)]{gdpr}
+{European Parliament and Council of the European Union}.
+\newblock Regulation ({EU}) 2016/679 (general data protection regulation),
+  article 9: Processing of special categories of personal data.
+\newblock Official Journal of the European Union, L 119, 2016.
+
+\bibitem[{Government of India}(2023)]{dpdp}
+{Government of India}.
+\newblock The digital personal data protection act, 2023 (act no. 22 of 2023).
+\newblock Ministry of Law and Justice, Gazette of India, 2023.
+
+\bibitem[Kaufman et~al.(2012)Kaufman, Rosset, and Perlich]{kaufman2012}
+Shachar Kaufman, Saharon Rosset, and Claudia Perlich.
+\newblock Leakage in data mining: Formulation, detection, and avoidance.
+\newblock In \emph{Proc. ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining}, pages 556--563, 2012.
+
+\bibitem[Pedregosa et~al.(2011)]{pedregosa2011}
+Fabian Pedregosa et~al.
+\newblock Scikit-learn: Machine learning in {Python}.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830,
+  2011.
+
+\end{thebibliography}

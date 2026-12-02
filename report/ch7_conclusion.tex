@@ -1,0 +1,63 @@
+\chapter{Conclusions and Plan for Phase III}
+\label{ch:concl}
+
+\section{Conclusions}
+\input{concl_body}
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Synthetic traffic.} All results come from a parameterised
+generator. Real encoders, rate adaptation, retransmissions, A-MPDU aggregation,
+power-save behaviour, and contention will change absolute numbers. The
+generator was designed so that classes overlap on single parameters, but it
+cannot replace measured traces.
+\item \textbf{Synthetic separability.} The workload profiles were designed by
+the author, so absolute accuracies may overstate what an attacker achieves on
+real traffic. The relative findings (timing dominance, the failure of random
+padding, label leakage through per-session shaping parameters, and the gap
+between adaptive and non-adaptive evaluation) are the claims expected to
+transfer, and WP1 tests them on real traces.
+\item \textbf{Statistical uncertainty.} Accuracies are session-grouped 5-fold
+estimates from a single generator seed. The fold-to-fold standard deviation is
+0.5--6 percentage points (Tables~\ref{tab:e1}--\ref{tab:e4b}), so differences of
+a few points, for example between C2, C4, C5 and C6, are not significant.
+Repeated seeds and confidence intervals will be added in Phase~III.
+\item \textbf{Harm levels beyond L2 are not measured.} Section~\ref{sec:harms}
+motivates the defence with levels L3--L6 (content, routine, sensitive traits,
+re-identification). These follow from the measured activity leakage and from
+prior work, but they are not experimental results of this report.
+\item \textbf{Six coarse classes.} Application or activity identification is the
+first target. Finer targets, such as individual interactions and keystroke
+timing, are harder for the attacker and may need different features.
+\item \textbf{Attacker family.} Tree ensembles and an MLP were used. The
+recurrent and attention models planned in the proposal may extract more from
+shaped traces; the defence must be re-evaluated against them.
+\item \textbf{Cost model.} Byte overhead is used as the energy proxy, and added
+latency is computed from a serialisation and slotting model, not measured on a
+device.
+\item \textbf{Greedy policy.} Actions are ranked once from undefended
+attribution and applied per session. A policy that adapts per window and is
+optimised against the attacker should do better.
+\end{itemize}
+
+\section{Plan for Phase III (December 2026 -- April 2027)}
+\begin{table}[htbp]
+\centering
+\caption{Phase III work plan.}
+\label{tab:plan}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}X p{0.16\textwidth}@{}}
+\toprule
+\textbf{Work package} & \textbf{Tasks} & \textbf{Target}\\ \midrule
+WP1 Real traces & Integrate public labelled VR traffic captures; self-capture ALVR or PhoneVR streaming in monitor mode (Wireshark/tcpdump) for several applications and channel conditions; re-run E1--E5. & Dec 2026 -- Jan 2027\\
+WP2 Sequence attackers and finer labels & LSTM and Transformer encoders over packet sequences (PyTorch); focal loss for rare classes; per-window labels for typing vs.\ not typing and speaking vs.\ silent, so that interaction-state leakage (level~L2) is measured directly and the defence is evaluated against it. & Jan -- Feb 2027\\
+WP3 Learned shaper & Per-window policy that selects actions from the current window and remaining budget; train against the attacker (adversarial or reinforcement-learning objective) with the deterministic guard kept as a hard constraint. & Feb -- Mar 2027\\
+WP4 Cadence leakage & Study cover strategies and frame-rate unification for the residual refresh-rate leak; quantify the cost of each. & Mar 2027\\
+WP5 System cost & Energy model from radio-on time and wake-ups; streaming test of added latency and throughput on a host datapath prototype. & Mar -- Apr 2027\\
+WP6 Explainability, write-up & SHAP per-window explanations; fold-level confidence intervals; final report; paper draft (e.g.\ ACM WiSec or a PETS/NDSS workshop), submitted only after any associated invention disclosure has been filed. & Apr 2027\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Phase~III report will summarise the work done specifically in Phase~III in
+its Introduction chapter, as required by the guidelines.

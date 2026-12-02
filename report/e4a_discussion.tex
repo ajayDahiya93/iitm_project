@@ -1,0 +1,35 @@
+Table~\ref{tab:e4} gives three results.
+
+\textbf{Random padding does not help.} Most XR frames are already MTU-sized
+fragments of large video frames, so padding each frame by up to 600\,B costs
+only \ovRandPadSZZ\% overhead but leaves the best attacker at
+\accRandPadSZZ\%. This is the XR version of the ``peek-a-boo''
+result~\citep{dyer2012}: per-packet padding does not change the burst, timing,
+and volume features that carry the signal.
+
+\textbf{Constant rate removes the leakage but breaks the XR budget.} With a
+40\,Mbit/s downlink and a 500\,Hz uplink, all attackers fall to chance
+(\accConstRateFZ\%). However, this costs \ovConstRateFZ\% extra bytes and adds
+\dlPConstRateFZ\,ms of P99 delay on the downlink, because the bursty video
+frames of the high-rate workloads exceed the shaped rate and queue up. At
+25\,Mbit/s the overhead falls to \ovConstRateTV\%, but the queue becomes
+unstable for the highest-rate sessions and the downlink P99 delay grows to
+\dlPConstRateTV\,ms. Even the uplink, which is shaped at the same 500\,Hz slot
+rate that \BAS{} uses, adds 4.07\,ms at P99 and so also exceeds
+$\tau=4$\,ms: without a latency gate, input bursts queue behind a fixed slot
+schedule. Both operating points are far outside the XR budget, which confirms
+that the classic defence cannot be used on an XR link.
+
+\textbf{The per-session greedy shaper backfires as the budget grows.} \BAS-G
+meets its byte budget in every session (Section~\ref{sec:guard}) and lowers the
+best attacker to \accBASZZV\% at $\beta=0.05$. As $\beta$ grows, however,
+leakage \emph{increases}: \accBASZOZ\% at $\beta=0.10$, \accBASZTZ\% at
+$\beta=0.20$, and \accBASZHZ\% at $\beta=0.30$, back at the undefended level.
+The cause is the one anticipated in Section~\ref{sec:basc}. With more budget,
+\BAS-G starts to apply frame binning and the rate floor, and it picks their
+parameters (ladder ratio, floor rate, slotting rate) from each session's own
+volume. These parameters differ systematically between workloads, so the
+defence writes a new, cleaner label-dependent signature onto the trace. This is
+a negative result, but an important one for the design: \emph{a defence's
+configuration must not be a function of the traffic it is protecting}, or it
+becomes a side channel itself.

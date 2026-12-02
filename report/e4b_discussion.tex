@@ -1,0 +1,42 @@
+Table~\ref{tab:e4b} evaluates class-independent configurations as a cumulative
+ladder; each row adds actions to, or modifies, a previous row. The table
+doubles as an ablation of the individual actions.
+
+\textbf{Uplink actions give most of the benefit at the lowest cost.} Padding UL
+frames and adding interaction-event cover (C1) costs only \ovCO\% extra bytes
+and cuts the best attacker from \accNone\% to \accCO\%. The main reason is that
+the small downlink responses that follow each input event reveal the user's
+interaction rate, and the event cover hides it. UL slotting alone (C0, \ovCZ\%)
+gives \accCZ\%. Combining slotting and event cover (C2) brings the best
+attacker to \accCT\% at a mean overhead of \ovCT\%, with an added UL P99 delay
+of \ulPCT\,ms and no added DL delay. This is the best privacy-per-byte
+operating point found in Phases~I and~II. Because event cover and UL slotting
+target exactly the input and voice signatures, C2 is also the configuration
+that addresses the interaction-state leakage (level~L2) most directly.
+
+\textbf{Frame-size binning makes leakage worse.} Adding a 1.35 ladder (C3)
+raises the overhead to \ovCH\% and \emph{raises} the attacker's accuracy to
+\accCH\%. Binning replaces a noisy, continuous frame-size distribution with a
+small set of exact levels, and the trailing fragment of each padded frame
+reveals the level. The level a workload occupies is stable from frame to
+frame, so binning turns a blurred feature into a crisp categorical one. Coarse
+binning combined with cadence cover (C4, \ovCF\% overhead) only returns to
+\accCF\%.
+
+\textbf{The residual leak is the video stream itself.} A 20\,Mbit/s rate floor
+(C5) reaches the lowest accuracy in this study, \accCV\%, but needs \ovCV\% mean
+overhead. Turning every action to its maximum (C6, \ovCS\%) does not improve on
+this (\accCS\%). The fold-to-fold standard deviation of C2 and C4--C6 is 2--4
+percentage points (Table~\ref{tab:e4b}), so these four configurations are
+statistically close in privacy; what separates them is cost, and C2 reaches the
+same level at a fraction of the overhead. What remains is the structure of the
+downlink video stream: its refresh rate (72 versus 90\,Hz) and the
+frame-to-frame size dynamics of key frames and scene changes. Padding and cover
+traffic cannot hide this cheaply while the frames themselves stay in place.
+Figure~\ref{fig:perclass} shows the effect per class. With C2, the F1 scores
+of the four 72\,Hz workloads (Home/Menu, 360-Video, Social-Avatar,
+Virtual-Keyboard) fall from 0.95--1.00 to about 0.55--0.65, because their
+interaction and voice signatures are hidden and they now differ mainly in video
+statistics. The two 90\,Hz workloads (Action-Game, Productivity) stay at about
+0.95. They are the only workloads at that refresh rate and differ clearly in
+video bitrate, so the refresh rate alone narrows the candidates to two.

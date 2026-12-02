@@ -1,0 +1,12 @@
+Table~\ref{tab:e5} shows why a defence must be evaluated against an attacker
+that is re-trained on the shaped traffic. A classifier trained on clean traces
+and applied to shaped traces falls to exactly chance level (\nadCtwo\% for C2
+and \nadGreedy\% for \BAS-G at $\beta=0.30$). Shaping moves every window outside
+the region the classifier has seen, so it predicts a single class. This would
+suggest perfect privacy. Once the attacker is re-trained on shaped traffic,
+which a realistic adversary can do by running the same defended device (for
+example, a co-user of that device, Table~\ref{tab:adversaries}), its accuracy
+returns to \adCtwo\% and \adGreedy\% respectively. Non-adaptive evaluation would
+therefore overstate the privacy gain of both defences by more than 50
+percentage points, and it would completely hide the self-leakage of \BAS-G. All
+defence numbers in this report use the adaptive attacker.

@@ -1,0 +1,125 @@
+\chapter{Implementation}
+\label{ch:impl}
+
+\section{Platform}
+All components are implemented in Python~3.12 with NumPy, pandas, and
+scikit-learn~\citep{pedregosa2011}; figures are produced with Matplotlib. The
+code is organised as four modules (Table~\ref{tab:modules}). A complete run of
+all experiments in Chapter~\ref{ch:results} takes roughly an hour on a single
+CPU core. Experiments are checkpointed after every configuration, and all random
+seeds are fixed, so every number in this report can be regenerated exactly.
+
+\begin{table}[htbp]
+\centering
+\caption{Code modules developed in Phases I and II.}
+\label{tab:modules}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}X@{}}
+\toprule
+\textbf{Module} & \textbf{Responsibility}\\ \midrule
+\texttt{xrsim.py} & Synthetic XR split-rendering traffic generator (six workloads; DL video fragmentation, UL pose, input and voice; per-session randomisation).\\
+\texttt{features.py} & Windowing, the five-group metadata feature set, and the ordered DL/UL byte-sequence representation.\\
+\texttt{defences.py} & Random padding, constant-rate shaping with exact queueing delay, and the budget-aware shaper with per-action cost accounting.\\
+\texttt{run\_experiments.py}, \texttt{run\_final.py} & Experiments E1--E5: attackers, session-grouped CV, grouped permutation importance, window sweep, defence sweeps (\BAS-G and the \BAS-C action ladder), adaptive versus non-adaptive attacker, and budget-guard verification.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data Source in Phases I and II}
+The proposal defined a three-tier data plan: public VR/AR traffic corpora as the
+primary source, optional self-capture (e.g.\ ALVR streaming captured in monitor
+mode), and a synthetic generator as a fallback. In Phases~I and~II the pipeline
+was built and validated end to end on the \textbf{synthetic generator}. This
+choice gives exact ground truth, control over every traffic parameter, and full
+reproducibility while the attack and defence code was being developed.
+Integration of public headset traces and self-captures is the first task of
+Phase~III. Every result in Chapter~\ref{ch:results} must therefore be read as a
+result on synthetic workloads; the conclusions about \emph{relative} behaviour
+(which features leak, how defences compare) are the ones expected to carry over.
+
+\subsection{Generator Model}
+Each session lasts 30\,s and is generated as follows.
+\begin{itemize}
+\item \textbf{Per-session randomisation.} An encoder/user scale factor
+$\sim U(0.75,1.30)$, a PHY rate $\sim U(200,600)$\,Mbit/s, and a
+channel-access jitter $\sim U(0.1,0.6)$\,ms. This makes sessions of the same
+workload differ, so the classifier cannot memorise one session.
+\item \textbf{DL video.} One frame per display refresh with a random initial
+phase. Frame size $=$ base size $\times$ scale $\times$ scene level $\times$
+$\max(0.2,\mathcal{N}(1,\mathrm{CoV}))$, where CoV is the workload's
+frame-size coefficient of variation. The scene level is re-drawn from a
+log-normal at the workload's scene-change rate, and every key frame is multiplied
+by the key-frame factor. Each frame is fragmented into MPDUs of at most 1500\,B
+(60\,B of header overhead per MPDU) and serialised at the PHY rate.
+\item \textbf{UL pose.} Fixed-rate packets of 118--133\,B with jitter.
+\item \textbf{UL input.} Poisson events at the workload's input rate; each event
+is a short burst of 150--259\,B UL packets, each followed by a 200--419\,B DL
+response.
+\item \textbf{UL voice} (social workload only). 20\,ms codec frames of
+180--229\,B, active 45\% of the time.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Workload profiles of the synthetic generator.}
+\label{tab:profiles}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tab_profiles}
+\end{table}
+
+Table~\ref{tab:profiles} lists the six workload profiles. They were chosen to
+represent common XR usage classes. They are deliberately made to \emph{overlap}
+on individual parameters: four share 72\,Hz, two share 90\,Hz, and
+Home/Menu and Virtual-Keyboard have similar video rates and differ mainly in
+input behaviour. As a result, no single feature separates all classes.
+\input{dataset_summary}
+
+\section{Feature Pipeline}
+The window feature extractor is vectorised per window. Bursts are found by
+splitting at inter-packet gaps above 1\,ms. The dominant period is the arg-max
+of the autocorrelation of the 1\,ms-binned byte series over lags of 4--59\,ms,
+computed with an FFT. Missing values (e.g.\ an empty direction) are set to zero.
+The sequence representation uses \texttt{log1p} of bytes per 5\,ms bin.
+
+\section{Attackers and Training}
+RF uses 300 trees and balanced class weights. HGB uses 300 boosting iterations
+with a learning rate of 0.08. The sequence MLP has hidden layers of 256 and 64
+units, standardised inputs, L2 penalty $10^{-3}$, and early stopping. All models
+are trained with \texttt{GroupKFold}(5) over session identifiers. For each
+defence setting, all three attackers are re-trained from scratch on the shaped
+traces.
+
+\section{Defences}
+The baselines and \BAS{} operate on the full packet list of a session and return
+the observable trace, the byte overhead, and the per-real-packet added delay.
+For constant rate, the added delay is obtained from the closed form of the
+Lindley recursion, which avoids a per-slot Python loop. For \BAS, the actions
+are applied in the priority order computed from the undefended run
+(Section~\ref{sec:attr}). Each action records its byte cost, so the budget
+guard can be verified after the fact (Section~\ref{sec:guard}).
+
+\section{Implementation Status}
+\begin{table}[htbp]
+\centering
+\caption{Implementation status at the end of Phase II (November 2026).}
+\label{tab:status}
+\small
+\begin{tabularx}{\textwidth}{@{}X p{0.2\textwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Status}\\ \midrule
+Literature survey, threat model, formulation & Complete\\
+Synthetic XR traffic generator (6 workloads) & Complete\\
+Feature pipeline (5 groups) and sequence representation & Complete\\
+Attackers: RF, HGB, sequence MLP; session-grouped CV & Complete\\
+Grouped permutation importance (leakage attribution) & Complete\\
+Baselines: random padding, constant rate & Complete\\
+Budget-aware shaper: \BAS-G (per-session greedy) and \BAS-C (calibrated, class-independent) & Complete\\
+Adaptive-attacker evaluation, ablation & Complete\\
+LSTM and Transformer attackers & Phase III\\
+Finer labels (typing, speech activity per window) & Phase III\\
+Public VR traces and self-capture (ALVR, monitor mode) & Phase III\\
+Learned shaping policy; online, windowed operation & Phase III\\
+SHAP per-window explanations; energy model & Phase III\\
+\bottomrule
+\end{tabularx}
+\end{table}

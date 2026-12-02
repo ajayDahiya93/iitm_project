@@ -1,0 +1,13 @@
+\begin{tabularx}{\textwidth}{@{}lXrrrrrr@{}}
+\toprule
+& Configuration & Overhead (range) & UL P99 & DL P99 & RF & HGB & Best\\ \midrule
+-- & No defence & 0\% & 0 & 0 & 97.5 & 98.4 & \textbf{98.4}\,{\scriptsize$\pm$0.6}\\
+C0 & UL slotting only & 10\% (3--20) & 2.62 & 0.00 & 86.8 & 90.1 & \textbf{90.1}\,{\scriptsize$\pm$1.0}\\
+C1 & UL size + event cover & 2\% (1--4) & 0.00 & 0.00 & 81.9 & 78.8 & \textbf{81.9}\,{\scriptsize$\pm$2.9}\\
+C2 & UL slotting + event cover & 10\% (3--21) & 2.62 & 0.00 & 72.0 & 69.3 & \textbf{72.0}\,{\scriptsize$\pm$1.7}\\
+C3 & C2 + DL binning ($\rho$=1.35) & 27\% (19--38) & 2.62 & 0.13 & 86.3 & 82.1 & \textbf{86.3}\,{\scriptsize$\pm$2.4}\\
+C4 & C2 + DL binning ($\rho$=2) + cadence cover 50\% & 130\% (96--168) & 2.62 & 0.35 & 72.6 & 71.5 & \textbf{72.6}\,{\scriptsize$\pm$3.6}\\
+C5 & C2 + DL rate floor 20 Mb/s & 119\% (4--324) & 2.62 & 0.00 & 68.4 & 65.9 & \textbf{68.4}\,{\scriptsize$\pm$3.2}\\
+C6 & all actions at maximum & 270\% (153--526) & 2.62 & 0.35 & 73.1 & 70.6 & \textbf{73.1}\,{\scriptsize$\pm$3.6}\\
+\bottomrule
+\end{tabularx}\\[2pt]\footnotesize Overhead: mean over sessions (min--max over a 1-in-6 session sample). Added P99 delays in ms. Accuracies in \%; Best: mean $\pm$ standard deviation over the 5 folds.

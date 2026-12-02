@@ -1,0 +1,17 @@
+E4 None 0.9839
+E4 RandPad-600 0.9836
+E4 ConstRate-40 0.1672
+E4 ConstRate-25 0.1667
+E4 BAS-0.05 0.8353
+E4 BAS-0.10 0.9106
+E4 BAS-0.20 0.9675
+E4 BAS-0.30 0.9719
+done 881.0716803073883
+E4b C0 UL slotting only 0.9014
+E4b C1 UL size + event cover 0.8189
+E4b C2 UL slotting + event cover 0.72
+E4b C3 C2 + DL binning (rho=1.35) 0.8633
+E4b C4 C2 + DL binning (rho=2) + cadence cover 50% 0.7256
+E4b C5 C2 + DL rate floor 20 Mb/s 0.6844
+E4b C6 all actions at maximum 0.7314
+FINAL DONE

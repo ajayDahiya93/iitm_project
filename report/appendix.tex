@@ -1,0 +1,45 @@
+\chapter{Reproducibility and Code Excerpts}
+\label{app:code}
+
+\section{Running the Experiments}
+\begin{footnotesize}\begin{verbatim}
+cd code
+python run_experiments.py        # E1-E4a -> results/checkpoint.json
+python run_final.py              # E4b action ladder, E5, guard verification
+python diagrams.py               # architecture / methodology figures
+python make_report_assets.py     # result figures + LaTeX tables + macros
+cd ../report
+pdflatex main; bibtex main; pdflatex main; pdflatex main
+\end{verbatim}\end{footnotesize}
+All seeds are fixed (\texttt{SEED = 2026}); session-grouped folds are
+deterministic given the session identifiers. Every cross-validation run also
+records the accuracy of each fold, from which the $\pm$ values in the tables of
+Chapter~\ref{ch:results} are computed.
+
+\section{Budget Guard of the Shaper (excerpt)}
+The following excerpt from \texttt{defences.py} shows how each action is
+admitted, degraded, or skipped against the remaining budget (cover-frame
+actions shown; the binning action selects the coarsest ladder ratio that fits).
+\begin{footnotesize}
+\begin{verbatim}
+remain = beta * orig_bytes
+for a in priority:                       # leakage-per-cost order
+    cost = estimate_cost(a, trace)       # exact bytes on this trace
+    frac = 1.0 if cost <= remain else max(remain, 0) / cost
+    apply(a, trace, fraction=frac)       # fraction of cover frames kept
+    remain -= frac * cost
+# A4 (binning):  for rho in (2.0, 1.75, 1.5, 1.35, 1.25, 1.15, 1.08):
+#                    if ladder_cost(rho) <= remain: use rho; break
+\end{verbatim}
+\end{footnotesize}
+
+\section{Constant-Rate Delay in Closed Form}
+For slot $j$ with cumulative arrived bytes $A_j$ and slot capacity $c$, the
+cumulative served bytes follow $S_j=\min(A_j,\,S_{j-1}+c)$, $S_{-1}=0$, whose
+closed form is
+\begin{equation}
+S_j=\min\Big((j+1)c,\; jc+\min_{0\le i\le j}\big(A_i-ic\big)\Big).
+\end{equation}
+The departure slot of a packet is the first $j$ with $S_j$ at least the
+cumulative byte index of the packet's last byte; the added delay is that
+slot's end time minus the packet's arrival time.

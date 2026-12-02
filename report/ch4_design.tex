@@ -1,0 +1,222 @@
+\chapter{Proposed Framework and Defence Design}
+\label{ch:design}
+
+\section{Architecture Overview}
+The framework has two coupled phases (Figure~\ref{fig:arch}). \emph{Phase~A}
+(attack) turns a capture into windows, extracts metadata features, trains a
+progression of attacker models, and produces a leakage report that includes
+per-group attributions. \emph{Phase~B} (defence) uses that attribution to rank
+shaping actions by leakage removed per unit cost, applies them through a
+budget guard, and feeds the shaped traffic back to Phase~A so that the attacker
+is re-trained and the residual leakage is measured. The methodology is
+summarised in Figure~\ref{fig:method}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{architecture.pdf}
+\caption{End-to-end attack-and-defence architecture. Grouped leakage attribution
+from Phase~A sets the action priority used by the budget-aware shaper in
+Phase~B; shaped traces are fed back to re-train the attacker.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{methodology.pdf}
+\caption{Methodology flow followed in Phases I and II.}
+\label{fig:method}
+\end{figure}
+
+\section{Phase A: Leakage Quantification}
+\subsection{Windowing}
+Each session is cut into non-overlapping windows of length $W$ (default 2\,s;
+0.5--4\,s is studied in Section~\ref{sec:win}). A window is the unit of
+inference. The short window reflects an adversary that wants to track activity
+changes over time rather than label a whole session.
+
+\subsection{Metadata Features}
+Features are computed separately for DL and UL and are organised into five
+interpretable groups (Table~\ref{tab:features}). The grouping is deliberate:
+every shaping action in Phase~B targets one or more groups, so leakage
+attribution translates directly into defence priorities.
+
+\begin{table}[htbp]
+\centering
+\caption{Metadata feature groups (computed per direction unless stated).}
+\label{tab:features}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}X@{}}
+\toprule
+\textbf{Group} & \textbf{Features}\\ \midrule
+Volume & Packets per second; bytes per second.\\
+Size & Mean, standard deviation, 10/50/90th percentiles of frame length; fraction of MTU-sized frames; 7-bin length histogram.\\
+Timing & Inter-arrival mean, standard deviation, coefficient of variation (CoV), 50/90/99th percentiles; dominant period of the 1\,ms byte series and its autocorrelation strength.\\
+Burst & Bursts per second (a gap $>1$\,ms ends a burst); mean, standard deviation, and maximum burst bytes; mean burst duration; median and CoV of the inter-burst interval.\\
+Direction & UL:DL packet and byte ratios; direction-change rate; median request--response lag; rate of large (non-pose) UL frames (computed jointly).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In addition to the feature vector, each window is represented as an ordered
+sequence: the log-scaled byte count per 5\,ms bin for DL and UL (400 bins per
+direction for $W=2$\,s). This representation feeds the sequence-aware models.
+
+\subsection{Attacker Progression}
+\begin{enumerate}
+\item \textbf{Random Forest (RF)}: 300 trees with balanced class weights; an
+interpretable baseline and the model used for leakage attribution.
+\item \textbf{Histogram gradient boosting (HGB)}: a stronger tabular learner,
+used as an additional attacker to avoid under-estimating leakage.
+\item \textbf{Sequence MLP}: a two-layer perceptron on the ordered DL/UL byte
+sequence; a stepping stone to the recurrent and attention models.
+\item \textbf{LSTM and Transformer encoders} (Phase~III): recurrent and
+attention-based models over the packet sequence, targeting long-range
+structure.
+\end{enumerate}
+For every defence setting the reported leakage is that of the \emph{best}
+attacker, which is the conservative choice.
+
+\subsection{Evaluation Protocol}
+Windows from the same session are strongly correlated. If windows were split
+at random, near-duplicate windows of one session would appear in both training
+and test folds and inflate accuracy, a well-known form of data
+leakage~\citep{kaufman2012}. All experiments therefore use
+\textbf{session-grouped 5-fold cross-validation}: every window of a session is
+in exactly one fold. The metrics are accuracy, macro-averaged F1, macro PR-AUC
+(one-vs-rest average precision), per-class F1, and the confusion matrix.
+
+\subsection{Leakage Attribution}
+For a group $G$, the grouped permutation importance is
+\begin{equation}
+I_G = \mathrm{Acc}(g;\,X_{\mathrm{te}}) - \mathbb{E}_\pi\big[\mathrm{Acc}(g;\,X_{\mathrm{te}}^{\pi(G)})\big],
+\end{equation}
+where $X_{\mathrm{te}}^{\pi(G)}$ jointly permutes the rows of all columns in
+$G$ on the held-out fold (5 repetitions per fold). Permuting a group jointly
+avoids the underestimation that occurs when correlated features within a group
+substitute for one another.
+
+\section{Phase B: Budget-Aware Shaper (\BAS)}
+\subsection{Action Set}
+The shaper is placed at both endpoints, between the transport layer and the
+WLAN transmit queue, and acts only on metadata (Figure~\ref{fig:loop}). It has
+six actions, each tied to the feature groups it perturbs (Table~\ref{tab:actions}).
+
+\begin{table}[htbp]
+\centering
+\caption{Shaping actions of \BAS, the feature groups they target, and how they degrade under a tight budget.}
+\label{tab:actions}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}X p{0.17\textwidth}p{0.17\textwidth}@{}}
+\toprule
+\textbf{Action} & \textbf{Operation} & \textbf{Targets} & \textbf{Degraded form}\\ \midrule
+A1 UL size & Pad every UL frame to a common length (260\,B). & Size, Direction & All or none\\
+A2 Event cover & Pad small DL response frames to 420\,B and add cover responses so that their per-second count reaches a common target (24/s); if UL is not slotted, do the same for non-pose UL frames. & Direction, Size & Fraction of cover frames\\
+A3 UL slotting & Re-emit every UL frame (pose, input, voice) as a 260\,B frame in a fixed slot grid; empty slots carry cover frames. The grid rate is the highest of 500/333/250\,Hz that fits the budget and whose period is $\le\tau$. & Timing, Burst & Partial cover on a 180\,Hz grid (no delay)\\
+A4 DL binning & Pad each DL video frame up to the next bin of a geometric ladder $2\,\mathrm{MTU}\cdot\rho^{j}$. & Size, Burst & Smaller ratio $\rho$\\
+A5 DL cadence cover & Insert cover frames on a 120\,Hz grid wherever no real frame starts within a quarter slot; cover sizes are drawn from the session's own (binned) frame sizes so cover and real frames look alike. & Burst, Timing & Subset of grid slots\\
+A6 DL floor & Add cover bytes in each 100\,ms interval up to a rate floor; the floor uses whatever budget remains. & Volume & Lower floor\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Only A3 holds real packets, and only until the next UL slot, so its added
+delay is bounded by one slot period ($\le 2$\,ms at 500\,Hz) plus any
+serialisation behind a burst. All other actions pad or inject and never hold a
+real packet in a queue. Padding adds airtime to the padded frame, and this
+extra serialisation time is charged as added latency to the last real packet of
+that frame. The degraded form of every action admits cover frames in a random
+order while their cumulative cost fits the remaining budget, so the budget is
+never exceeded.
+
+\subsection{Priority by Leakage per Unit Cost}
+Let $c(a)$ be the average byte cost of action $a$ (as a fraction of original
+bytes) when applied in full, and $\mathcal{G}(a)$ its target groups. The
+priority score is
+\begin{equation}
+s(a) = \frac{\sum_{G\in\mathcal{G}(a)} \max(I_G,0)}{c(a)+\epsilon},
+\end{equation}
+and actions are visited in decreasing order of $s(a)$. This is the
+``maximise privacy gain per unit of cost'' objective in a simple, explainable
+form.
+
+\subsection{Greedy Allocation under the Budget Guard}
+For each session the shaper keeps a running budget $B=\beta\cdot\sum\ell$ and
+visits the actions in priority order. For each action it estimates the exact
+byte cost on the current trace. If the cost fits, the action is applied in
+full. Otherwise the action is applied in its degraded form (a fraction of the
+cover frames, or a finer ladder for A4) so that it consumes exactly the
+remaining budget. If even the cheapest form does not fit, the action is skipped.
+Algorithm~\ref{alg:bas} gives the procedure, and Figure~\ref{fig:loop} shows
+the corresponding runtime path.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{decision_loop.pdf}
+\caption{Runtime path of the budget-aware shaper: actions are proposed in
+priority order and admitted, degraded, or skipped by the budget guard.}
+\label{fig:loop}
+\end{figure}
+
+\begin{algorithm}[htbp]
+\centering
+\caption{Greedy budget-aware allocation (per session or per control interval).}
+\label{alg:bas}
+\small
+\begin{tabular}{@{}r l@{}}
+\toprule
+1 & $B \leftarrow \beta \cdot \sum_{f\in F}\ell_f$;\quad $T(F)\leftarrow F$\\
+2 & \textbf{for} $a$ in actions sorted by $s(a)$ (descending) \textbf{do}\\
+3 & \quad $c \leftarrow$ \textsc{EstimateCost}$(a, T(F))$\\
+4 & \quad \textbf{if} $c \le B$ \textbf{then} $T(F)\leftarrow$ \textsc{Apply}$(a, T(F))$;\ $B\leftarrow B-c$\\
+5 & \quad \textbf{else if} $a$ is degradable \textbf{then}\\
+6 & \quad\quad $a' \leftarrow$ \textsc{Degrade}$(a, B)$ \ \ (largest form with cost $\le B$)\\
+7 & \quad\quad $T(F)\leftarrow$ \textsc{Apply}$(a', T(F))$;\ $B\leftarrow B-c(a')$\\
+8 & \quad \textbf{else} skip $a$\\
+9 & \textbf{assert} overhead$(T(F))\le\beta$ \textbf{and} P99 added delay $\le\tau$\\
+10 & \textbf{return} $T(F)$\\
+\bottomrule
+\end{tabular}
+\end{algorithm}
+
+\subsection{Per-Session Greedy versus Class-Independent Configuration}
+\label{sec:basc}
+The allocator above runs \emph{per session}: the ladder ratio, the fraction of
+cover frames, and the rate floor are chosen from the session's own traffic
+volume, so that the overhead of every session stays within $\beta$. We call this
+variant \BAS-G (greedy). It meets the per-session budget exactly, but it has a
+subtle flaw. Its \emph{chosen parameters depend on the session's traffic, and
+therefore on the private label}. A low-rate workload can afford a coarser ladder
+than a high-rate one, so the observable bin structure itself becomes a
+fingerprint. Section~\ref{sec:e4} confirms this experimentally.
+
+The remedy is a \textbf{class-independent configuration}, \BAS-C. For each
+operating point, a single configuration (which actions are on, ladder ratio
+$\rho$, cover fraction, floor rate) is calibrated once on a disjoint calibration
+set and then applied identically to every session. The configuration can no
+longer encode the label. The price is that the budget becomes a \emph{mean}
+budget: low-rate workloads pay a higher relative overhead than high-rate ones
+for the same configuration. In Phases~I and~II we evaluate \BAS-C as a
+cumulative \emph{action ladder} C0--C6 (Table~\ref{tab:e4b}). This ladder also
+serves as the ablation of the individual actions.
+
+\subsection{Why Budget Awareness Matters}
+Constant-rate shaping hides everything only if its rate exceeds the peak rate of
+every workload. Otherwise, it builds a queue and adds latency far beyond a
+few milliseconds. If the rate is set high enough, it multiplies the bytes on
+the air for low-rate workloads. \BAS{} trades these extremes for a tunable point
+on the privacy--cost curve. It spends the first bytes of its budget on the
+high-leakage features that are cheapest to hide, and it degrades gracefully
+when the budget runs out. The resulting priority order is reported in
+Section~\ref{sec:attr}.
+
+\section{Baseline Defences}
+\begin{itemize}
+\item \textbf{Random padding (RP)}: every frame is padded by $U(0,600)$ bytes,
+capped at the MTU; no delay.
+\item \textbf{Constant rate (CR-$R$)}: DL is emitted as MTU frames at a fixed
+rate $R$ (25 or 40\,Mbit/s) and UL as 260-byte frames at 500\,Hz; real bytes
+wait in a FIFO and empty slots carry dummy frames. Added latency is the queueing
+delay, computed exactly with the Lindley recursion
+$S_j=\min(A_j,S_{j-1}+c)$, where $A_j$ is the cumulative bytes arrived by
+slot $j$ and $c$ the slot capacity.
+\end{itemize}

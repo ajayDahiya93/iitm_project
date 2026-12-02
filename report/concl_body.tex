@@ -1,0 +1,24 @@
+Phases~I and~II established, on a controlled and reproducible testbed, that
+the encrypted Wi-Fi link of XR smart glasses leaks the wearer's activity and
+interaction behaviour through metadata alone, quickly and with high accuracy.
+Because smart glasses combine a private display with a public radio, are worn
+in public, and stream continuously, this leakage is the starting point for
+harms that go well beyond application identity: exposure of routine and
+attention state, of sensitive traits implied by application choice, and of
+content through timing side channels. The wearer can neither detect nor
+prevent it; only the device vendor can.
+
+The work produced a framework that measures this leakage, attributes it to
+feature families, and evaluates defences against an adaptive attacker under
+explicit byte and latency budgets. It identified an operating point that fits a
+wearable budget: class-independent uplink slotting with interaction-event
+cover, which lowers the best attacker's accuracy from \accNone\% to \accCT\% for
+about \ovCT\% extra bytes and a bounded uplink P99 delay of \ulPCT\,ms. It also
+established three design rules for Phase~III. First, the configuration of a
+defence must not depend on the traffic it protects. Second, quantising frame
+sizes can sharpen the very features it is meant to hide. Third, any privacy
+claim must be measured against an attacker re-trained on the defended traffic.
+The leakage that remains sits in the downlink video stream, so a cheap,
+effective defence for it will need traffic morphing at the frame level or
+cooperation with the renderer (for example, a common refresh rate or
+rate-controlled encoding), rather than more cover traffic.

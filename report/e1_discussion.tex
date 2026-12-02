@@ -1,0 +1,13 @@
+The confusion matrix (Figure~\ref{fig:cm}) and the per-class F1 scores
+(Table~\ref{tab:perclass}) show where the remaining errors are. Action-Game,
+Social-Avatar, and Productivity are almost never confused. Each has a
+distinctive signature: a 90\,Hz cadence with large, variable frames; continuous
+voice frames on the uplink; or a 90\,Hz cadence with bursty input. Most errors
+are among the three 72\,Hz workloads with light uplink activity, namely
+Home/Menu, 360-Video, and Virtual-Keyboard. Even there, the attacker separates
+Virtual-Keyboard from Home/Menu in the large majority of windows. These two
+workloads differ mainly in the rate and burst length of input events, and
+Social-Avatar is identified mainly by its voice frames. This shows that
+\emph{interaction behaviour}---whether the wearer is typing or talking---is
+exposed by the metadata, not only the application's video profile. It is the
+measured part of level~L2 in Table~\ref{tab:levels}.

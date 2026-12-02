@@ -1,0 +1,26 @@
+\begin{enumerate}
+\item \textbf{Leakage is severe and fast.} From encrypted metadata alone, the
+best attacker identifies the XR workload of a 2\,s window with \accHGB\%
+accuracy, and with \winAccHalf\% from only 0.5\,s.
+\item \textbf{Timing carries the most unique information}, followed by frame
+size and burst structure. Interaction behaviour (typing and talking) is exposed
+on the uplink and through small downlink responses.
+\item \textbf{Classic defences fail at the extremes.} Random padding is cheap
+but ineffective (\accRandPadSZZ\%). Constant rate reaches chance but needs
+\ovConstRateTV--\ovConstRateFZ\% overhead and adds hundreds to thousands of
+milliseconds of delay.
+\item \textbf{Cheap uplink shaping removes a large part of the leakage.} UL
+slotting plus interaction-event cover (C2) lowers the best attacker from
+\accNone\% to \accCT\% for \ovCT\% mean overhead and an added UL P99 of
+\ulPCT\,ms, within the 4\,ms budget.
+\item \textbf{Defence configuration must be class-independent.} Choosing shaping
+parameters per session from the session's own traffic (\BAS-G) re-introduces
+leakage (\accBASZHZ\% at $\beta=0.30$), and frame-size binning sharpens the
+size signal instead of hiding it.
+\item \textbf{The hard core is the video stream.} The lowest accuracy found,
+\accCV\%, needs about \ovCV\% overhead; the remaining signal is the refresh rate
+and the frame-size dynamics of the downlink video.
+\item \textbf{Evaluate against an adaptive attacker.} A non-adaptive evaluation
+reports chance-level accuracy for both defences and overstates privacy by more
+than 50 percentage points.
+\end{enumerate}

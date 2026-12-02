@@ -1,0 +1,161 @@
+\chapter{Background and Related Work}
+\label{ch:bg}
+
+This chapter introduces the XR split-rendering traffic model, explains what
+WPA3 does and does not hide, and reviews four bodies of related work:
+traffic-analysis attacks on encrypted traffic, XR and VR privacy, Wi-Fi
+intrusion detection, and anti-fingerprinting defences. It closes with the gaps
+this project addresses.
+
+\section{XR Split Rendering over Wi-Fi}
+In split rendering, the heavy work of rendering a 3D scene runs on a companion
+device; the wearable only decodes and displays frames and returns sensor data.
+3GPP's study of XR traffic~\citep{3gpp26928} and open-source streaming stacks
+such as ALVR~\citep{alvr} describe the same basic pattern:
+
+\begin{itemize}
+\item \textbf{Downlink video.} One encoded frame per display refresh (e.g.\ 72,
+90, or 120\,Hz). Each frame is fragmented into many MTU-sized packets, which
+appear on the air as a short, dense burst. Frame size depends on scene
+complexity and motion, and periodic key (intra) frames are several times larger
+than predicted frames.
+\item \textbf{Uplink tracking.} Small, fixed-size pose packets at the tracking
+rate, which may equal or exceed the display rate.
+\item \textbf{Uplink input and voice.} Sporadic controller, hand, or
+virtual-keyboard events, often followed by a small downlink response; voice
+packets at a fixed codec interval when the user speaks.
+\end{itemize}
+
+The link must deliver each frame within a tight per-hop latency budget, and the
+wearable's radio and system-on-chip must stay within a power envelope of a few
+hundred milliwatts. Every extra byte on the air costs airtime and radio-on time,
+and every extra millisecond of queueing reduces the motion-to-photon margin.
+
+\section{What WPA3 Protects and What It Leaks}
+WPA3 replaces the WPA2 handshake with Simultaneous Authentication of Equals and
+protects data frames with CCMP or GCMP~\citep{wpa3}. The frame body is
+encrypted and integrity protected, but the MAC header (addresses, frame type,
+sequence control), the frame length, and the time of transmission remain
+observable. The block cipher in counter mode preserves length up to a fixed
+header and MIC overhead. A passive observer can therefore record, for every data
+frame $f_i$, a tuple $(t_i,\ell_i,d_i)$ of timestamp, length, and direction.
+This tuple is the only input assumed for the adversary throughout this report.
+MAC-address randomisation changes the device identifier between networks or
+sessions, but it does not change this tuple, and frame-level fields (such
+as sequence numbers and information elements) have been shown to re-link
+randomised addresses~\citep{vanhoef2016}.
+
+\section{Traffic Analysis of Encrypted Traffic}
+\paragraph{Website fingerprinting.} Website fingerprinting (WF) on Tor and HTTPS
+is the most mature line of work. Panchenko \emph{et al.}~\citep{panchenko2016}
+showed that cumulative size features support WF at Internet scale.
+Hayes and Danezis's k-fingerprinting~\citep{hayes2016} used random-forest leaf
+encodings over hand-crafted timing and size features, and Sirinam
+\emph{et al.}'s Deep Fingerprinting~\citep{sirinam2018} showed that
+convolutional networks on raw direction sequences defeat several lightweight
+defences. These works establish two lessons used here: (i) simple statistics
+of size, direction, and timing already carry most of the signal, and (ii) a
+defence must be evaluated against an attacker trained on defended traffic.
+
+\paragraph{Mobile apps and user actions.} AppScanner~\citep{taylor2016}
+fingerprinted smartphone apps from encrypted flows, and Conti
+\emph{et al.}~\citep{conti2016} inferred individual user actions inside Android
+apps. Atkinson \emph{et al.}~\citep{atkinson2018} showed that even encrypted
+Wi-Fi frames observed in monitor mode reveal app usage. These results
+transfer directly to the 802.11 link of a wearable.
+
+\paragraph{Content and behaviour inference.} Metadata can expose content, not
+only the application. Song \emph{et al.}~\citep{song2001} recovered information
+about typed passwords from the inter-keystroke timing of encrypted SSH
+sessions. White \emph{et al.}~\citep{white2011} reconstructed spoken phrases from
+the packet sizes of encrypted variable-bit-rate VoIP. Schuster
+\emph{et al.}~\citep{schuster2017} identified which video was being streamed from
+the burst patterns of encrypted adaptive-bitrate traffic. Apthorpe
+\emph{et al.}~\citep{apthorpe2017} inferred in-home activities, such as sleep
+patterns, from the encrypted traffic rates of smart-home devices. An XR link
+carries all of these signal types at once: keystroke-driven input bursts,
+voice frames, and a scene-driven video stream.
+
+\section{XR and VR Privacy}
+Recent work treats XR devices as a high-value privacy target.
+OVRseen~\citep{trimananda2022} audited the network traffic and privacy policies
+of Oculus VR applications. Nair \emph{et al.}~\citep{nair2023} showed that head
+and hand motion telemetry can uniquely identify tens of thousands of VR users.
+VR-Spy~\citep{arafat2021} inferred virtual keystrokes from Wi-Fi channel state
+perturbations caused by hand motion. Together these works show that the
+behaviour of XR users is both sensitive and observable through side channels.
+Compared with these works, the present project focuses on the \emph{encrypted
+traffic metadata} of the split-rendering link and on a \emph{defence} that
+respects wearable constraints.
+
+\section{Wi-Fi Intrusion Detection}
+The AWID datasets~\citep{kolias2016,chatzoglou2021} are the standard benchmark
+for 802.11 intrusion detection. They provide labelled monitor-mode captures of
+management-frame, injection, and enterprise attacks, and tree ensembles such as
+Random Forest~\citep{breiman2001} are strong baselines on them. A classical WIDS
+looks for an \emph{active} attacker. Traffic-analysis leakage is different: the
+adversary is passive and leaves no trace on the air, so it cannot be
+``detected'' in the usual sense. In this project the WIDS concept is turned
+inwards: the system measures how much its own link leaks and shapes the link to
+reduce that leakage. The AWID methodology (feature extraction from monitor-mode
+captures, class-imbalance handling, per-class metrics) is reused.
+
+\section{Defences Against Traffic Analysis}
+\paragraph{Padding and morphing.} Wright \emph{et al.}'s traffic
+morphing~\citep{wright2009} transforms the packet-size distribution of one
+class into that of another at minimum cost. Dyer \emph{et al.}~\citep{dyer2012}
+showed that per-packet padding defences fail against classifiers that use
+coarse features such as total volume, burst sizes, and duration.
+
+\paragraph{Constant-rate and regularisation.} BuFLO-style and Tamaraw
+defences~\citep{cai2014} send fixed-size packets at a constant rate, which
+provably bounds leakage but incurs large bandwidth and latency overhead.
+
+\paragraph{Lightweight and adaptive defences.} WTF-PAD~\citep{juarez2016} injects
+dummy packets into statistically unusual gaps without delaying real traffic.
+Walkie-Talkie~\citep{wang2017} moulds bursts into supersequences of pairs of
+pages. Mockingbird~\citep{rahman2021} and blind adversarial
+perturbations~\citep{nasr2021} use adversarial examples to perturb traces
+against deep classifiers.
+
+These defences were designed for web browsing, where hundreds of milliseconds of
+added delay are tolerable and the main cost metric is bandwidth. None of them
+treats a hard per-packet latency budget of a few milliseconds and a radio-energy
+budget as first-class constraints.
+
+\section{Machine-Learning Tools Used}
+\textbf{Random Forest}~\citep{breiman2001} averages many decorrelated decision
+trees and is robust on heterogeneous tabular features.
+\textbf{Histogram-based gradient boosting}~\citep{ke2017} fits additive trees on
+binned features and is usually the strongest tabular baseline.
+\textbf{LSTM}~\citep{hochreiter1997} and \textbf{Transformer}~\citep{vaswani2017}
+encoders model ordered sequences and are planned for Phase~III.
+\textbf{Permutation importance} measures the drop in accuracy when a feature (or
+a group of features) is randomly permuted on held-out data; \textbf{SHAP}
+values~\citep{lundberg2017} provide per-prediction attributions.
+\textbf{Focal loss}~\citep{lin2017} and class weighting address class imbalance.
+
+\section{Research Gaps}
+\begin{table}[htbp]
+\centering
+\caption{Summary of related work and the gaps addressed in this project.}
+\label{tab:gaps}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}X X@{}}
+\toprule
+\textbf{Area} & \textbf{State of the art} & \textbf{Gap for XR wearables}\\ \midrule
+WF / app fingerprinting & Strong attacks from size, direction, and timing~\citep{panchenko2016,hayes2016,sirinam2018,taylor2016} & Strongly periodic XR split-rendering links have not been studied systematically.\\
+Content inference & Keystrokes, speech, video titles, home activity from encrypted metadata~\citep{song2001,white2011,schuster2017,apthorpe2017} & These signal types co-exist on one XR link, close to the wearer's body and attention.\\
+XR privacy & Telemetry identification, traffic audits, keystroke side channels~\citep{nair2023,trimananda2022,arafat2021} & Few studies of encrypted Wi-Fi metadata leakage of the rendering link.\\
+Wi-Fi IDS & AWID datasets, tree-ensemble detectors~\citep{kolias2016,chatzoglou2021} & Passive leakage is not detectable as an intrusion; it must be measured and mitigated at the endpoints.\\
+Defences & Padding, morphing, constant rate, adaptive and adversarial padding~\citep{wright2009,cai2014,juarez2016,wang2017,rahman2021} & No defence treats a hard millisecond latency budget and a byte or energy budget as explicit constraints.\\
+Evaluation & Usually attack-only or defence-only & Attack and defence are rarely co-evaluated on one pipeline with a privacy--QoS trade-off.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:gaps} summarises the gaps. This project addresses them by
+(1)~quantifying XR-specific leakage with a reproducible pipeline,
+(2)~designing a defence whose actions are chosen by measured leakage per unit
+cost under explicit budgets, and (3)~co-evaluating attack and defence on the
+same traces with an adaptive attacker.

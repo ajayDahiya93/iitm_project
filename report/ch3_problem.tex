@@ -1,0 +1,219 @@
+\chapter{Threat Model, Privacy Harms, and Problem Statement}
+\label{ch:problem}
+
+\section{System Model}
+The system consists of a companion device $P$ (phone or puck) and a pair of
+smart glasses $G$ connected by a WPA3-protected 802.11 link, either directly
+(peer-to-peer) or through an access point. $P$ renders frames and sends them to
+$G$ on the downlink (DL); $G$ returns pose, input, and voice on the uplink (UL).
+Both endpoints are trusted and are under the control of the device vendor. This
+matters for the defence: shaping can be implemented at both ends of the link
+without changes to the access point, the XR application, or any cloud service.
+
+\section{Adversary Model}
+\paragraph{Capabilities.} The adversary $\mathcal{E}$ is a passive eavesdropper
+within radio range (for example, in the same room, in the next room, or in a
+nearby public space). $\mathcal{E}$ runs a commodity Wi-Fi adapter in monitor
+mode on the link's channel and records every data frame exchanged between $P$
+and $G$. For each frame it observes the timestamp $t_i$, the length $\ell_i$,
+and the direction $d_i\in\{\mathrm{DL},\mathrm{UL}\}$, which follows from the
+MAC addresses.
+
+\paragraph{Limitations.} $\mathcal{E}$ cannot break WPA3, cannot read payloads,
+and does not inject, jam, or modify frames. It does not compromise either
+endpoint.
+
+\paragraph{Knowledge.} $\mathcal{E}$ is assumed to be strong: it can obtain
+labelled training traces of the target applications on its own equipment and
+can \emph{re-train its classifier on traffic shaped by the deployed defence}
+(the adaptive attacker). A defence is credited only for leakage reduction that
+survives this re-training.
+
+\paragraph{Goal.} From a window of observed metadata, infer a private label $y$:
+the XR application or activity in use (e.g.\ menu navigation, video, a game,
+a social session, virtual-keyboard typing, a productivity task). Finer-grained
+targets such as individual interactions or keystroke timing are natural
+extensions of the same formulation.
+
+\paragraph{Who the adversary is in practice.} The model is not hypothetical.
+Table~\ref{tab:adversaries} lists realistic observers. None of them needs access
+to the glasses or the phone. The last row matters for the evaluation protocol:
+an intimate partner or anyone sharing the same device can collect labelled
+traffic of exactly that device, so the adaptive-attacker assumption describes a
+realistic adversary, not a pessimistic one.
+
+\begin{table}[htbp]
+\centering
+\caption{Realistic passive observers of a smart-glasses Wi-Fi link.}
+\label{tab:adversaries}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}L{0.27\textwidth}Y L{0.27\textwidth}@{}}
+\toprule
+\textbf{Observer} & \textbf{Motive} & \textbf{Relation to the model}\\ \midrule
+Opportunistic eavesdropper (caf\'e, transit) & Choosing a distracted target; timing of theft & Passive, in range, short windows\\
+Venue Wi-Fi analytics (mall, airport, retail) & Behavioural profiling and targeting without consent & Already deployed sensors; long observation\\
+Employer or building IT & Monitoring of personal devices on premises & Controls the airspace; repeated daily windows\\
+Intimate partner, stalker, or co-user & Monitoring and control of a specific person & Can train on the same device: adaptive attacker\\
+Industrial or state actor & Intelligence on enterprise or field deployments & Targets enterprise glasses programs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{What the Leak Exposes: Privacy Harms to the User}
+\label{sec:harms}
+Identifying the running application is only the first step. Because XR
+traffic is driven by both the application and the wearer's actions, an observer
+who accumulates windows over time can learn progressively more personal
+information. Table~\ref{tab:levels} organises this into six levels and states,
+for each, how strong the evidence is. Phases~I and~II \emph{measure} level~L1 and
+part of level~L2. Level~L3 has been demonstrated on other kinds of encrypted
+traffic. Levels~L4--L6 follow from L1 and L2 once an observer aggregates over
+days or locations; they are motivation for the defence, not results of this
+report.
+
+\begin{table}[htbp]
+\centering
+\caption{What encrypted XR metadata can expose about the wearer, the
+resulting harm, and the evidence available.}
+\label{tab:levels}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}L{0.17\textwidth}Y L{0.24\textwidth}L{0.23\textwidth}@{}}
+\toprule
+\textbf{Level} & \textbf{What an observer learns} & \textbf{Harm to the wearer} & \textbf{Evidence}\\ \midrule
+L1 Activity & Which application or task is running: game, video, social call, typing, work & Profiling of interests and habits & \textbf{Measured:} \accHGB\% from 2\,s, \winAccHalf\% from 0.5\,s (Sec.~\ref{sec:e1})\\
+L2 Interaction state & When the wearer is typing, talking, or busy with input & Reveals attention and vulnerability windows; first step to keystroke timing & \textbf{Partly measured:} workloads that differ mainly in typing or voice are separated (Table~\ref{tab:perclass})\\
+L3 Content & Which video is playing; keystroke timing (text, PINs); spoken phrases & Exposure of credentials and conversations & Prior work on other encrypted traffic~\citep{schuster2017,song2001,white2011}\\
+L4 Routine & Daily schedule, usage duration, presence at home or work & Stalking, coercive control, timing of theft & Inferred from L1 over time~\citep{apthorpe2017}\\
+L5 Sensitive traits & Health, disability, religion, age, or adult-content use, implied by application choice & Disclosure of protected data; discrimination & Inferred from L1\\
+L6 Re-identification & The same wearer recognised across sessions and places & Tracking despite MAC randomisation & Inferred: behavioural signature~\citep{nair2023,vanhoef2016}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Why Smart Glasses Make the Leak Worse}
+\begin{enumerate}
+\item \textbf{Private display, public radio.} A phone screen can be seen by a
+person nearby, so users calibrate what they do in public. A glasses display
+cannot, so users reasonably expect their activity to be private; the radio
+contradicts that expectation without any visible sign.
+\item \textbf{Worn in public and streaming continuously.} Glasses are used in
+cafés, transit, offices, and hospitals, which places observers within range for
+long periods. The leak is present whenever the glasses stream, and
+Section~\ref{sec:win} shows that half a second of traffic is enough.
+\item \textbf{Behaviour, not just a device.} The uplink carries pose, gestures,
+voice, and keyboard input. The traffic therefore describes the wearer's body
+and actions in real time, not only the state of an application.
+\item \textbf{Attention state.} An immersive game or a typing session means the
+wearer's attention is elsewhere. Few other consumer devices leak this as
+directly, and it is the information a physical attacker needs.
+\item \textbf{No detection and no user control.} A passive observer transmits
+nothing, so neither the wearer nor any intrusion-detection system can notice
+it. No application setting can change link-layer timing.
+\item \textbf{Existing protections miss it.} WPA3 protects content. MAC
+randomisation protects an identifier, not behaviour~\citep{vanhoef2016}. TLS and
+VPNs act above the link layer. Applications cannot control when the Wi-Fi
+driver sends frames.
+\end{enumerate}
+
+\subsection{Consequences for the Wearer}
+\begin{itemize}
+\item \textbf{Physical safety.} Knowing when the wearer is immersed or
+distracted helps an attacker choose the moment to approach or steal.
+\item \textbf{Account security.} Detecting virtual-keyboard windows is the first
+step towards keystroke-timing inference of passwords and PINs~\citep{song2001,arafat2021}.
+\item \textbf{Disclosure of protected traits.} Use of an accessibility,
+therapy, health, or prayer application reveals information that data-protection
+law treats as sensitive. Health and religious data are special categories under
+the GDPR~\citep{gdpr}, and India's Digital Personal Data Protection Act~\citep{dpdp}
+governs personal data and requires verifiable parental consent for processing
+children's data.
+\item \textbf{Covert profiling and discrimination.} Venues can build behavioural
+profiles and target or price users on habits they never chose to share.
+\item \textbf{Stalking and coercive control.} Routines, presence at home, and
+social-call activity allow monitoring of a specific person without touching the
+device.
+\item \textbf{Enterprise confidentiality.} In factories, hospitals, and field
+service, the traffic reveals which procedure is running, when a remote-expert
+call takes place, or when a confidential document is open.
+\item \textbf{Chilling effect.} Users who learn that their activity is
+observable avoid sensitive but beneficial applications, such as health or
+accessibility tools.
+\end{itemize}
+
+\subsection{Consequences for the Device Vendor}
+Because only the endpoints can change link-layer timing, the device vendor is
+the only party able to mitigate the leak. Shipping without a mitigation creates
+regulatory and privacy-review risk for a product category that already attracts
+close scrutiny, and blocks enterprise deployments that require
+confidentiality. A measurable defence, by contrast, is a product
+differentiator.
+
+\subsection{Impact of the Problem on System Performance}
+The existing ways to remove the leak are incompatible with XR. Chapter~\ref{ch:results}
+shows that random padding costs \ovRandPadSZZ\% overhead and leaves the best
+attacker at \accRandPadSZZ\%, while constant-rate shaping reaches chance level
+only with \ovConstRateTV--\ovConstRateFZ\% extra bytes (airtime and energy) and
+\dlPConstRateFZ--\dlPConstRateTV\,ms of added downlink P99 delay against a
+budget of about 4\,ms. Today, a vendor must therefore choose between the
+wearer's privacy and the XR quality of experience. Removing that trade-off is
+the goal of the problem defined next.
+
+% ---------------------------------------------------------------------
+\section{Formal Problem Statement}
+Let a capture be the time-ordered sequence $F=\{f_1,\dots,f_n\}$ with
+observable metadata $(t_i,\ell_i,d_i)$. For a window length $W$, window $k$
+contains the frames with $t_i\in[kW,(k+1)W)$ and is mapped to a feature vector
+$\mathbf{x}_k=\phi(F_k)\in\mathbb{R}^p$ or to an ordered sequence
+representation. The attacker learns
+\begin{equation}
+g_{\mathrm{atk}}:\ \mathbf{x}_k \mapsto \hat{y}_k\in\{1,\dots,K\}.
+\end{equation}
+In Phases~I and~II the label $y$ is the workload (level~L1 of
+Table~\ref{tab:levels}); the same formulation applies to finer labels such as
+typing or speech activity (level~L2).
+
+\paragraph{Part (a): leakage quantification.} Estimate the inference
+performance of the strongest available attacker,
+\begin{equation}
+\mathcal{L}(F) = \max_{g\in\mathcal{G}} \ \mathrm{Acc}\big(g;\ \{(\phi(F_k),y_k)\}\big),
+\end{equation}
+under session-disjoint training and testing, and attribute the leakage to
+feature groups.
+
+\paragraph{Part (b): budget-aware defence.} Find a shaping transformation $T$,
+applied at the endpoints, that maps $F$ to an observable trace $T(F)$ by
+padding real frames, injecting cover frames, or holding frames, so as to
+\begin{equation}
+\begin{aligned}
+\min_{T}\quad & \max_{g\in\mathcal{G}}\ \mathrm{Acc}\big(g;\ T(F)\big)\\
+\text{s.t.}\quad & \frac{\sum_{f\in T(F)}\ell_f-\sum_{f\in F}\ell_f}{\sum_{f\in F}\ell_f}\ \le\ \beta \quad\text{(byte/airtime budget)},\\
+& \mathrm{P99}\big(\Delta t_i\big)\ \le\ \tau \quad\text{for real frames } f_i \quad\text{(latency budget)}.
+\end{aligned}
+\label{eq:opt}
+\end{equation}
+The inner maximisation means that the attacker is re-trained on $T(F)$. The
+byte overhead is used as the energy proxy in Phases~I and~II, since radio-on
+time grows with bytes on the air; a measured energy model is planned for
+Phase~III.
+
+\section{Design Requirements}
+\begin{enumerate}
+\item[R1] \textbf{Metadata-only.} The defence must not need payload inspection
+or application changes.
+\item[R2] \textbf{Hard budgets.} Overhead must never exceed $\beta$, and real
+packets must not be delayed by more than $\tau$ at the 99th percentile. In this
+report $\tau=4$\,ms, matching the XR latency target in the proposal.
+\item[R3] \textbf{Graceful degradation.} When the budget is tight, the defence
+must spend it on the actions that remove the most leakage per byte.
+\item[R4] \textbf{Bounded delay for control traffic.} Latency-critical
+traffic such as pose may only be delayed by a bounded, deterministic amount
+(at most one slot period, below $\tau$); unbounded queueing is not allowed.
+\item[R5] \textbf{Explainability.} Each action should map to the feature
+families it is intended to hide, so that its effect can be measured.
+\item[R6] \textbf{No new signature.} The defence's own configuration must not
+depend on the private label; otherwise it becomes a side channel itself
+(Section~\ref{sec:basc}).
+\end{enumerate}

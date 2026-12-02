@@ -1,0 +1,16 @@
+Table~\ref{tab:guard} checks the two hard constraints of \BAS-G on every
+session. At $\beta=0.05$ and $\beta=0.10$ no session exceeds its byte budget;
+at larger budgets the worst session exceeds it by at most \maxExcess{}
+percentage points, which comes from rounding cover and padding to whole frames.
+The mean overhead equals $\beta$ almost exactly, because the greedy allocator
+spends the whole budget. On the uplink, the latency gate accepts a slot grid
+only if the session's P99 slotting delay is within $\tau=4$\,ms. As a result,
+the pooled UL P99 stays at or below \guardULmax\,ms for all budgets, whereas the
+ungated 500\,Hz uplink of constant-rate shaping reaches 4.07\,ms
+(Table~\ref{tab:e4}). The largest single delay is around 12--14\,ms. This
+happens when a burst of input packets arrives together and has to be serialised
+over consecutive slots. It affects fewer than 1\% of uplink frames, but it shows
+that a strict per-packet bound (rather than a P99 bound) would need burst-aware
+slot allocation. On the downlink, the only added delay is the airtime of
+padding, which stays well below 1\,ms in every configuration
+(Tables~\ref{tab:e4} and~\ref{tab:e4b}).

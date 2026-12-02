@@ -1,0 +1,261 @@
+% =====================================================================
+%  M.Tech. Project Report - Phase I & II (CS5998W + CS5989W)
+%  Ajay Singh Dahiya (CS24M503), Dept. of CSE, IIT Madras
+%
+%  Compiles stand-alone with pdflatex + bibtex. To move it to the official
+%  IITM template (Overleaf "iitmdiss"), replace the preamble below by
+%  \documentclass[MTech]{iitmdiss} and keep everything from \begin{document}.
+%
+%  v3 (23 Nov 2026): privacy-harm framing added (Sections 1.2 and 3.3);
+%  related work on content inference; finer-grained labels in the Phase III plan.
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[a4paper,left=1.5in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+% \usepackage{pdfpages} % uncomment to insert the signed GenAI certificate PDF
+\usepackage[hidelinks]{hyperref}
+\onehalfspacing
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\graphicspath{{figs/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{10pt}{\centering\normalfont\large\bfseries
+  \MakeUppercase{\@chapapp}\ \thechapter\par\vspace{12pt}
+  \MakeUppercase{#1}\par}\vspace{24pt}}
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{10pt}{\centering\normalfont\large\bfseries\MakeUppercase{#1}\par}\vspace{24pt}}
+% "Algorithm" float defined with kernel macros (no float.sty needed)
+\newcounter{algorithm}[chapter]
+\renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
+\providecommand{\theHalgorithm}{\thechapter.\arabic{algorithm}}
+\def\fps@algorithm{tbp}
+\def\ftype@algorithm{4}
+\def\ext@algorithm{loa}
+\def\fnum@algorithm{Algorithm~\thealgorithm}
+\newenvironment{algorithm}{\@float{algorithm}}{\end@float}
+\makeatother
+\renewcommand{\bibname}{References}
+
+% Plain capitals (no bold small caps in lmodern)
+\newcommand{\BAS}{\texorpdfstring{BAS}{BAS}}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\input{macros}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\vspace*{0.4in}
+{\Large\bfseries Budget-Aware Machine-Learning Defence Against\\[4pt]
+Traffic-Analysis Privacy Attacks on\\[4pt]
+Encrypted Wi-Fi Links of XR Smart Glasses\par}
+\vspace{0.35in}
+{\large Phase I \& II Project Report\par}
+\vspace{0.35in}
+{\itshape A Project Report submitted by\par}
+\vspace{0.15in}
+{\large\bfseries AJAY SINGH DAHIYA\par}
+{(CS24M503)\par}
+\vspace{0.3in}
+{\itshape in partial fulfilment of the requirements\\ for the award of the degree of\par}
+\vspace{0.2in}
+{\large\bfseries MASTER OF TECHNOLOGY\par}
+{(Web M.Tech.\ in Computer Science and Engineering,\\ Specialization in Information Security)\par}
+\vfill
+{\large\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\\[4pt]
+INDIAN INSTITUTE OF TECHNOLOGY MADRAS\\[4pt]
+CHENNAI -- 600 036\par}
+\vspace{0.3in}
+{\large\bfseries November 2026\par}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Thesis Certificate}
+\addcontentsline{toc}{chapter}{Thesis Certificate}
+This is to certify that the report titled \textbf{Budget-Aware Machine-Learning
+Defence Against Traffic-Analysis Privacy Attacks on Encrypted Wi-Fi Links of XR
+Smart Glasses}, submitted by \textbf{Ajay Singh Dahiya (CS24M503)} to the Indian
+Institute of Technology Madras for the Phase~I and Phase~II evaluation of the
+M.Tech.\ project (CS5998W and CS5989W), is a bona fide record of the work done
+by him under my supervision. The contents of this report, in full or in parts,
+have not been submitted to any other Institute or University for the award of
+any degree or diploma.
+
+\vspace{1.4in}
+\noindent
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\textbf{Abhishek Chaudhary} & \textbf{Ajay Singh Dahiya}\\
+Project Guide & Student (CS24M503)\\
+Staff Engineer, Qualcomm & Web M.Tech.\ (CSE), IIT Madras\\[18pt]
+Place: Bengaluru & Place: Bengaluru\\
+Date: \rule{1.6in}{0.4pt} & Date: \rule{1.6in}{0.4pt}\\
+\end{tabular}
+
+\vspace{0.6in}
+\noindent\small\emph{(E-signatures of the student and the guide are to be
+affixed on this page as required by the MTP guidelines.)}\normalsize
+
+\chapter*{Certificate on Fair Use of Generative AI Tools}
+\addcontentsline{toc}{chapter}{Certificate on Fair Use of GenAI Tools}
+% OPTION 1 (preferred): \includepdf[pages=-]{genai_certificate_signed.pdf}
+% OPTION 2: adapt the draft below to the department form's wording, then sign.
+I, \textbf{Ajay Singh Dahiya (CS24M503)}, declare the following use of
+generative AI tools in preparing this report.
+
+\begin{itemize}
+\item \textbf{Tool:} Microsoft 365 Copilot (enterprise deployment).
+\item \textbf{Code:} assistance with drafting and debugging the Python scripts
+  for synthetic traffic generation, feature extraction, model evaluation,
+  shaping actions, and plotting. All code was reviewed, executed, and verified
+  by me; all reported numbers come from executing that code.
+\item \textbf{Figures:} assistance with generating plotting scripts and
+  diagram layouts. Figure content reflects my design and my experimental results.
+\item \textbf{Text:} assistance with structuring, language editing, and
+  {\LaTeX} formatting. The problem formulation, design decisions,
+  interpretation of results, and conclusions are my own, and I take full
+  responsibility for the content.
+\item \textbf{Not used for:} fabricating data or results, or generating citations
+  that I have not checked against the original sources.
+\end{itemize}
+
+\vspace{0.8in}
+\noindent
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\textbf{Ajay Singh Dahiya} & \textbf{Abhishek Chaudhary}\\
+Student (CS24M503) & Project Guide\\
+Date: \rule{1.6in}{0.4pt} & Date: \rule{1.6in}{0.4pt}\\
+\end{tabular}
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+I am sincerely grateful to my project guide, \textbf{Mr.\ Abhishek Chaudhary},
+Staff Engineer at Qualcomm, for his guidance, technical feedback, and
+encouragement throughout the first two phases of this project. His insights on
+wireless systems and on structuring a security evaluation helped shape both
+the problem formulation and the experimental methodology.
+
+I thank the faculty of the Department of Computer Science and Engineering,
+IIT Madras, and the Web M.Tech.\ programme team for the coursework and the
+review process that framed this work. I also thank my colleagues in the
+WLAN and XR connectivity teams for many discussions on low-power data-path
+design, which informed the latency and power constraints adopted here.
+
+Finally, I thank my family for their patience and support while this work was
+carried out alongside full-time employment.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\input{abstract_body}
+
+\medskip
+\noindent\textbf{Keywords:} XR smart glasses; Wi-Fi; WPA3; traffic analysis;
+side channel; encrypted traffic classification; traffic shaping;
+privacy defence; adaptive attacker; latency and power budget.
+
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+
+\chapter*{Abbreviations}
+\addcontentsline{toc}{chapter}{Abbreviations}
+\begin{longtable}{@{}p{0.22\textwidth}p{0.70\textwidth}@{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Expansion}\\ \midrule
+\endhead
+AP & Access Point\\
+AR / VR / XR & Augmented / Virtual / Extended Reality\\
+BAS & Budget-Aware Shaper (proposed defence)\\
+BAS-G / BAS-C & Per-session greedy / class-independent (fixed) configuration of BAS\\
+CCMP & Counter Mode with CBC-MAC Protocol\\
+CoV & Coefficient of Variation\\
+CR & Constant-Rate (shaping baseline)\\
+CV & Cross-Validation\\
+DL / UL & Downlink (phone$\rightarrow$glasses) / Uplink (glasses$\rightarrow$phone)\\
+DPDP & Digital Personal Data Protection Act, 2023 (India)\\
+F1 & Harmonic mean of precision and recall\\
+GCMP & Galois/Counter Mode Protocol\\
+GDPR & General Data Protection Regulation (EU)\\
+HGB & Histogram-based Gradient Boosting\\
+IAT & Inter-Arrival Time\\
+LSTM & Long Short-Term Memory network\\
+MAC & Medium Access Control\\
+MLP & Multi-Layer Perceptron\\
+MPDU & MAC Protocol Data Unit\\
+MTU & Maximum Transmission Unit\\
+P50 / P99 & 50th / 99th percentile\\
+PHY & Physical layer\\
+PMF & Protected Management Frames (IEEE 802.11w)\\
+PR-AUC & Area under the Precision--Recall curve\\
+QoS & Quality of Service\\
+RF & Random Forest\\
+RP & Random Padding (shaping baseline)\\
+SAE & Simultaneous Authentication of Equals\\
+SHAP & SHapley Additive exPlanations\\
+TWT & Target Wake Time\\
+WF & Website Fingerprinting\\
+WIDS & Wireless Intrusion Detection System\\
+WPA3 & Wi-Fi Protected Access 3 (Wi-Fi Alliance certification)\\
+\bottomrule
+\end{longtable}
+
+\chapter*{Notation}
+\addcontentsline{toc}{chapter}{Notation}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.72\textwidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\ \midrule
+$F=\{f_1,\dots,f_n\}$ & Time-ordered encrypted frame capture of one session\\
+$(t_i,\ell_i,d_i)$ & Timestamp, observable length, and direction of frame $f_i$\\
+$W$ & Analysis window length (s)\\
+$\mathbf{x}_k$ & Metadata feature vector of window $k$\\
+$y_k$ & Private label of window $k$ (application / activity)\\
+$g_{\mathrm{atk}}$ & Attacker classifier\\
+$T$ & Shaping transformation (defence)\\
+$\beta$ & Byte-overhead budget (fraction of original bytes)\\
+$\tau$ & Added-latency budget on the P99 of real packets (s)\\
+$\rho$ & Ratio of the geometric frame-size bin ladder\\
+$a\in\mathcal{A}$ & Shaping action from the action set $\mathcal{A}=\{A1,\dots,A6\}$\\
+$I_G$ & Grouped permutation importance of feature group $G$\\
+$c(a)$ & Estimated byte cost of action $a$ (fraction of original bytes)\\
+$s(a)$ & Priority score of action $a$: $\sum_{G} \max(I_G,0)\,/\,(c(a)+\epsilon)$\\
+$K$ & Number of private classes ($K=6$ in this report)\\
+\bottomrule
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{ch1_intro}
+\input{ch2_background}
+\input{ch3_problem}
+\input{ch4_design}
+\input{ch5_implementation}
+\input{ch6_results}
+\input{ch7_conclusion}
+
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\appendix
+\input{appendix}
+
+\end{document}
